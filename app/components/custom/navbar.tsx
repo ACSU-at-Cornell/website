@@ -13,7 +13,8 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 export function Navbar() {
-  const pathname = usePathname();
+  // trailingSlash is on, so strip it before comparing with the nav hrefs.
+  const pathname = usePathname().replace(/(.)\/$/, "$1");
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [resourcesDropdownOpen, setResourcesDropdownOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
@@ -21,9 +22,9 @@ export function Navbar() {
   const navItems = [
     { label: "Home", href: "/" },
     { label: "Team", href: "/team" },
-    { label: "Sponsors", href: "/sponsors" },
     // { label: "Resources", href: "/resources", hasDropdown: true },
     { label: "Events", href: "/events" },
+    { label: "Resume Book", href: "/resume-book" },
     { label: "Join Us!", href: "/join" },
   ];
 
