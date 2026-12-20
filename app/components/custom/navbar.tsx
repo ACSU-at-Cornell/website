@@ -11,10 +11,13 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { onAuthStateChanged, type User } from "firebase/auth";
+import { getFirebaseAuth, isCornellGoogleUser, welcomeName } from "@/lib/firebase-client";
 
 export function Navbar() {
   // trailingSlash is on, so strip it before comparing with the nav hrefs.
   const pathname = usePathname().replace(/(.)\/$/, "$1");
+  const [user, setUser] = useState<User | null>(null);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [resourcesDropdownOpen, setResourcesDropdownOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
@@ -26,6 +29,7 @@ export function Navbar() {
     { label: "Events", href: "/events" },
     { label: "Resume Book", href: "/resume-book" },
     { label: "Join Us!", href: "/join" },
+    { label: user ? `Welcome, ${welcomeName(user)}` : "Sign In", href: "/sign-in" },
   ];
 
   const resourcesDropdownItems = [
@@ -54,6 +58,14 @@ export function Navbar() {
       link: "resources",
     },
   ];
+
+  useEffect(() => {
+    const auth = getFirebaseAuth();
+    if (!auth) return;
+    return onAuthStateChanged(auth, (currentUser) => {
+      setUser(currentUser && isCornellGoogleUser(currentUser) ? currentUser : null);
+    });
+  }, []);
 
   // Close dropdown when clicking outside
   useEffect(() => {

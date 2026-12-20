@@ -5,26 +5,15 @@ import { Mail } from "lucide-react";
 import teamData from "../../data/team.json";
 
 interface TeamMember {
-  id: number;
   name: string;
   position: string;
   department: string;
-  year: number;
+  year: number | null;
   position_type: string | null;
   image: string;
   email: string;
   linkedin: string;
 }
-
-const categories = [
-  "Eboard",
-  "Academic",
-  "Corporate",
-  "ProdOps",
-  "Social",
-  "Web Dev",
-  "Faculty",
-];
 
 /* Year selections are disabled until we have reliable year data.
 const years = [2026, 2027, 2028, 2029, "All Years"];
@@ -40,11 +29,8 @@ const CLASS_YEAR_LABELS: Record<number, string> = {
 const getCategoryId = (category: string) =>
   category.toLowerCase().replace(/\s+/g, "-");
 
-const isLead = (member: TeamMember) =>
-  member.position.toLowerCase().includes("lead");
-
-const filterMembers = (category: string) => {
-  const filtered = teamData.team.filter((member) => {
+const filterMembers = (members: TeamMember[], category: string) => {
+  return members.filter((member) => {
     const categoryMatch =
       category === "Eboard"
         ? member.position_type === "EBOARD"
@@ -52,26 +38,12 @@ const filterMembers = (category: string) => {
     return categoryMatch;
   });
 
-  const sortLeadsFirst = (a: TeamMember, b: TeamMember) => {
-    const aLead = isLead(a) ? 0 : 1;
-    const bLead = isLead(b) ? 0 : 1;
-    if (aLead !== bLead) return aLead - bLead;
-    return a.name.localeCompare(b.name);
-  };
-
-  if (category === "Web Dev") {
-    return filtered.sort((a, b) => {
-      if (a.name === "Rhea Agrawal") return -1;
-      if (b.name === "Rhea Agrawal") return 1;
-      return sortLeadsFirst(a, b);
-    });
-  }
-
-  return filtered.sort(sortLeadsFirst);
 };
 
 export default function TeamPage() {
   const [activeCategory, setActiveCategory] = useState("Eboard");
+  const members: TeamMember[] = Object.values(teamData.team)[0] ?? [];
+  const categories = ["Eboard", ...Array.from(new Set(members.map((member) => member.department))).filter((category) => category !== "Eboard" && category !== "Marketing").sort()];
 
   const handleCategoryClick = (category: string) => {
     setActiveCategory(category);
@@ -79,7 +51,7 @@ export default function TeamPage() {
 
   const showDepartment = activeCategory === "Eboard";
 
-  const filteredTeam = filterMembers(activeCategory);
+  const filteredTeam = filterMembers(members, activeCategory);
 
   return (
     <div className="min-h-screen bg-black text-white">
@@ -144,7 +116,7 @@ export default function TeamPage() {
             <div className="grid grid-cols-3 gap-6">
               {filteredTeam.map((member) => (
                 <TeamCard
-                  key={member.id}
+                  key={`${member.email}-${member.department}`}
                   member={member}
                   showDepartment={showDepartment}
                 />
@@ -194,13 +166,13 @@ function TeamCard({
             <h3 className="text-lg font-semibold text-white font-mono">
               {member.name}
             </h3>
-            <a
+            {member.email && <a
               href={`mailto:${member.email}`}
               className="shrink-0 p-1.5 text-gray-400 hover:text-white hover:bg-gray-800 rounded border border-gray-700 hover:border-gray-600 transition-all duration-200"
               title={`Email ${member.name}`}
             >
               <Mail size={14} />
-            </a>
+            </a>}
           </div>
           <p className="text-sm text-gray-400 font-mono mt-1">
             {member.position}

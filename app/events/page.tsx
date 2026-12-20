@@ -1,3 +1,6 @@
+"use client";
+
+import { useEffect, useState } from "react";
 import {
   Briefcase,
   Calendar,
@@ -27,22 +30,17 @@ export type EmailDoc = {
   source: string;
 };
 
-async function getEmails() {
-  const apiUrl = process.env.MAILGUN_ROUTE_API_URL;
-  const apiKey = process.env.MAILGUN_ROUTE_API_KEY;
-
-  if (!apiUrl || !apiKey) {
-    throw new Error(
-      "Missing MAILGUN_ROUTE_API_URL or MAILGUN_ROUTE_API_KEY environment variable",
-    );
-  }
+async function getEmails(signal: AbortSignal): Promise<EmailDoc[]> {
+  const apiUrl =
+    process.env.NEXT_PUBLIC_NEWSLETTER_API_URL ||
+    "https://website-backend-six-iota.vercel.app/api/emails";
 
   const response = await fetch(apiUrl, {
     headers: {
-      Authorization: `Bearer ${apiKey}`,
       Accept: "application/json",
     },
     cache: "no-store",
+    signal,
   });
 
   if (!response.ok) {
@@ -61,6 +59,9 @@ async function getEmails() {
   }
 
   const mailgun_emails = await response.json();
+  if (!Array.isArray(mailgun_emails.emails)) {
+    throw new Error("Email API returned an invalid newsletter list");
+  }
   return mailgun_emails.emails.map((email: Partial<EmailDoc>) => ({
     id: String(email.id ?? ""),
     sender: String(email.sender ?? ""),
@@ -132,9 +133,27 @@ const generalEvents = [
   "Seasonal events like trick or treating and holiday gatherings",
 ];
 
-export default async function EventsPage() {
-  // Newsletter Information
-  const emails = await getEmails();
+export default function EventsPage() {
+  const [emails, setEmails] = useState<EmailDoc[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(false);
+
+  useEffect(() => {
+    const controller = new AbortController();
+
+    getEmails(controller.signal)
+      .then((newsletters) => {
+        if (!controller.signal.aborted) setEmails(newsletters);
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) setError(true);
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setLoading(false);
+      });
+
+    return () => controller.abort();
+  }, []);
 
   return (
     <div className="min-h-screen py-24">
@@ -161,7 +180,19 @@ export default async function EventsPage() {
         </div>
 
         {/* Newsletter */}
-        <NewsletterCarousel emails={emails} />
+        {loading ? (
+          <p role="status" className="mb-16 text-gray-400">
+            Loading newsletters…
+          </p>
+        ) : error ? (
+          <p role="alert" className="mb-16 text-gray-400">
+            Unable to load newsletters. Please refresh the page to try again.
+          </p>
+        ) : emails.length === 0 ? (
+          <p className="mb-16 text-gray-400">No newsletters yet. Check back soon!</p>
+        ) : (
+          <NewsletterCarousel emails={emails} />
+        )}
 
         {/* Subteam Descriptions */}
         <div className="mb-16">
