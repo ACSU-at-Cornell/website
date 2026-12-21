@@ -1,0 +1,20 @@
+{
+  "sp27": [
+    { "name": "Jane Street", "href": "https://www.janestreet.com/", "logo": "/sponsor-logos/janestreet.png", "class": "silver" },
+    { "name": "Stevens Capital Management", "href": "https://www.scm-lp.com/", "logo": "/sponsor-logos/scm.svg", "class": "bronze" }
+  ],
+
+  "fa26": [
+    { "name": "Deloitte", "href": "https://www2.deloitte.com/us/en.html", "logo": "/sponsor-logos/deloitte.png", "class": "gold" },
+    { "name": "Jane Street", "href": "https://www.janestreet.com/", "logo": "/sponsor-logos/janestreet.png", "class": "gold" },
+    { "name": "LinkedIn", "href": "https://www.linkedin.com/", "logo": "/sponsor-logos/linkedin.png", "class": "gold" },
+    { "name": "Uber", "href": "https://www.uber.com/", "logo": "/sponsor-logos/uber.png", "class": "silver" },
+    { "name": "Bloomberg", "href": "https://www.bloomberg.com/", "logo": "/sponsor-logos/bloomberg.png", "class": "bronze" },
+    { "name": "Green Hills Software", "href": "https://www.ghs.com/", "logo": "/sponsor-logos/greenHillsSoftware.png", "class": "bronze" },
+    { "name": "P&G", "href": "https://us.pg.com/", "logo": "/sponsor-logos/p&g.png", "class": "bronze" },
+    { "name": "SambaNova", "href": "https://sambanova.ai/", "logo": "/sponsor-logos/samba.png", "class": "bronze" },
+    { "name": "Capital One", "href": "https://www.capitalone.com/", "logo": "/sponsor-logos/capitalone.png", "class": "bronze" },
+    { "name": "Roblox", "href": "https://www.roblox.com/", "logo": "/sponsor-logos/roblox.png", "class": "bronze" },
+    { "name": "Palantir", "href": "https://www.palantir.com/", "logo": "/sponsor-logos/palantir.png", "class": "bronze" }
+  ]
+}

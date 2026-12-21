@@ -6,21 +6,9 @@ import {
   panel,
   primaryButton,
 } from "../lib/constants";
+import sponsorData from "../../../data/sponsors.json";
 
-const sponsors = [
-  {
-    name: "Jane Street",
-    href: "https://www.janestreet.com",
-    logo: "/sponsor-logos/janestreet.png",
-    logoClass: "h-11",
-  },
-  {
-    name: "Stevens Capital Management",
-    href: "https://www.scm-lp.com",
-    logo: "/sponsor-logos/scm.svg",
-    logoClass: "h-9",
-  },
-];
+const sponsors = sponsorData.sp27;
 
 export function Hero({ onSubmitResume }: { onSubmitResume: () => void }) {
   return (
@@ -62,8 +50,7 @@ export function Hero({ onSubmitResume }: { onSubmitResume: () => void }) {
               href={sponsor.href}
               target="_blank"
               rel="noopener noreferrer"
-              aria-label={`${sponsor.name} — principal sponsor`}
-              className={`group relative isolate flex h-20 items-center justify-center overflow-hidden rounded-xl border border-gray-700 bg-gradient-to-b from-gray-900 to-black px-4 transition duration-200 hover:-translate-y-[3px] hover:border-red-500 hover:shadow-[0_12px_32px_rgba(220,38,38,0.3)] ${focusRing}`}
+              className={`group relative isolate flex h-20 items-center justify-center overflow-hidden rounded-xl border border-gray-700 bg-gradient-to-b from-gray-900 to-black p-4 transition duration-200 hover:-translate-y-[3px] hover:border-red-500 hover:shadow-[0_12px_32px_rgba(220,38,38,0.3)] ${focusRing}`}
             >
               {/* Light sweep on hover or focus only. It resets instantly, so it never plays backwards. */}
               <span
@@ -73,8 +60,8 @@ export function Hero({ onSubmitResume }: { onSubmitResume: () => void }) {
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={sponsor.logo}
-                alt=""
-                className={`${sponsor.logoClass} w-auto max-w-full object-contain`}
+                alt={sponsor.name}
+                className="h-full w-full object-contain"
               />
             </a>
           ))}
