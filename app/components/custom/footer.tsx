@@ -4,8 +4,8 @@ const quickLinks = [
   { label: "Mission", href: "/" },
   { label: "Team", href: "/team" },
   { label: "Resources", href: "/resources" },
-  { label: "Sponsorship", href: "/sponsors" },
   { label: "Events", href: "/events" },
+  { label: "Resume Book", href: "/resume-book" },
 ];
 
 const communityLinks = [
@@ -36,6 +36,7 @@ export function Footer() {
               </div>
             </div>
 
+            {/* TODO: decide where this button should link. /sponsors now forwards to /resume-book. */}
             <Link
               href="/sponsors"
               className="inline-flex items-center rounded-md border border-red-500/50 bg-red-950/25 px-3.5 py-1.5 text-sm font-medium text-red-200 transition hover:border-red-400 hover:bg-red-900/35 hover:text-white"

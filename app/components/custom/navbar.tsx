@@ -15,7 +15,8 @@ import { onAuthStateChanged, type User } from "firebase/auth";
 import { getFirebaseAuth, isCornellGoogleUser, welcomeName } from "@/lib/firebase-client";
 
 export function Navbar() {
-  const pathname = usePathname();
+  // trailingSlash is on, so strip it before comparing with the nav hrefs.
+  const pathname = usePathname().replace(/(.)\/$/, "$1");
   const [user, setUser] = useState<User | null>(null);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [resourcesDropdownOpen, setResourcesDropdownOpen] = useState(false);
@@ -24,9 +25,9 @@ export function Navbar() {
   const navItems = [
     { label: "Home", href: "/" },
     { label: "Team", href: "/team" },
-    { label: "Sponsors", href: "/sponsors" },
     // { label: "Resources", href: "/resources", hasDropdown: true },
     { label: "Events", href: "/events" },
+    { label: "Resume Book", href: "/resume-book" },
     { label: "Join Us!", href: "/join" },
     { label: user ? `Welcome, ${welcomeName(user)}` : "Sign In", href: "/sign-in" },
   ];
