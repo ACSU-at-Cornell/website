@@ -76,7 +76,6 @@ export function CandidateCard({
         >
           <FileText size={16} aria-hidden="true" /> Resume PDF
         </button>
-        <ArrowRight size={18} aria-hidden="true" className="text-gray-500" />
       </div>
     </article>
   );

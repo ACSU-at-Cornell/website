@@ -54,7 +54,7 @@ export function initials(name: string) {
     .toUpperCase();
 }
 
-export const shortYear = (year: number) => String(year).slice(-2);
+export const shortYear = (year: number) => "'" + String(year).slice(-2);
 
 // Shared class strings so buttons, fields and tags match across the page.
 export const focusRing =
