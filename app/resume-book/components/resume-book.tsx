@@ -2,11 +2,31 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { getCandidates, usingSampleData } from "../lib/api";
+import { SPONSOR_FORM_URL, primaryButton } from "../lib/constants";
 import type { Candidate } from "../lib/types";
 import { ProfileModal, ResumeModal } from "./candidate-modals";
 import { Directory } from "./directory";
-import { Hero, SponsorBand } from "./hero";
+import { Hero } from "./hero";
 import { JoinModal } from "./join-modal";
+
+function SponsorBand() {
+  return (
+    <section className="mt-14 flex flex-col items-start justify-between gap-4 border-t border-gray-800 py-8 sm:flex-row sm:items-center">
+      <p className="max-w-2xl text-base leading-6 text-gray-400">
+        <strong className="text-white">Recruiting Cornell computing talent?</strong> Sponsors get
+        access to the verified resume database, tech talks, and recruiting events.
+      </p>
+      <a
+        href={SPONSOR_FORM_URL}
+        target="_blank"
+        rel="noopener noreferrer"
+        className={`${primaryButton} shrink-0`}
+      >
+        Become a corporate sponsor
+      </a>
+    </section>
+  );
+}
 
 export function ResumeBook() {
   const [candidates, setCandidates] = useState<Candidate[]>([]);
