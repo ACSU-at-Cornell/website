@@ -1,5 +1,5 @@
 import { ArrowRight, FileText, Star } from "lucide-react";
-import { focusRing, initials, shortYear, skillTag, yearStyle } from "../lib/constants";
+import { focusRing, shortYear, skillTag, yearStyle } from "../lib/constants";
 import type { Candidate } from "../lib/types";
 
 export function CandidateCard({
@@ -17,21 +17,15 @@ export function CandidateCard({
   return (
     <article className="relative flex min-w-0 flex-1 flex-col gap-3.5 rounded-xl border border-gray-800 bg-gray-900/60 p-5 transition duration-150 hover:-translate-y-0.5 hover:border-gray-600 hover:bg-gray-900">
       <div className="flex items-start gap-3">
-        <span
-          aria-hidden="true"
-          className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border text-sm font-bold ${style.avatar}`}
-        >
-          {initials(candidate.name)}
-        </span>
         <div className="min-w-0 flex-1">
           <div className="flex items-center justify-between gap-2">
-            <h3 className="min-w-0 text-base font-semibold leading-snug">
+            <h3 className="min-w-0 text-xl font-semibold leading-snug">
               {/* The ::after overlay makes the whole card open the profile. */}
               <button
                 type="button"
                 onClick={onOpen}
                 aria-label={`Open profile: ${candidate.name}`}
-                className="cursor-pointer text-left font-semibold outline-none after:absolute after:inset-0 after:rounded-xl focus-visible:after:outline-2 focus-visible:after:outline-offset-2 focus-visible:after:outline-red-400"
+                className="cursor-pointer text-left text-xl font-semibold outline-none after:absolute after:inset-0 after:rounded-xl focus-visible:after:outline-2 focus-visible:after:outline-offset-2 focus-visible:after:outline-red-400"
               >
                 {candidate.name}
               </button>

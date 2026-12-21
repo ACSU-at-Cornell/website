@@ -4,7 +4,6 @@ import { ArrowLeft, ArrowUpRight } from "lucide-react";
 import {
   eyebrow,
   focusRing,
-  initials,
   primaryButton,
   secondaryButton,
   shortYear,
@@ -24,13 +23,12 @@ function safeUrl(url?: string) {
 export function ProfileModal({
   candidate,
   onClose,
-  onResume,
 }: {
   candidate: Candidate;
   onClose: () => void;
-  onResume: () => void;
 }) {
   const style = yearStyle(candidate.year);
+  const resumeUrl = safeUrl(candidate.resumeUrl);
   const links = [
     ["Website", safeUrl(candidate.website)],
     ["GitHub", safeUrl(candidate.github)],
@@ -38,18 +36,14 @@ export function ProfileModal({
   ].filter((link): link is [string, string] => Boolean(link[1]));
 
   return (
-    <Modal onClose={onClose} labelledBy="profile-title" className="max-w-lg">
-      <div className="flex flex-col gap-5 overflow-y-auto p-5 min-[700px]:p-7">
+    <Modal onClose={onClose} labelledBy="profile-title" className="max-w-5xl min-[900px]:h-[92vh]">
+      <div className="grid min-h-0 flex-1 gap-5 overflow-y-auto p-5 min-[900px]:grid-cols-2 min-[900px]:gap-6 min-[700px]:p-7">
+      {/* On mobile this wrapper disappears (contents), so the resume preview sits right under the details and Close drops to the end. */}
+      <div className="flex min-w-0 flex-col gap-5 max-[899px]:contents">
         <div className="flex items-start gap-3.5">
-          <span
-            aria-hidden="true"
-            className={`flex h-14 w-14 shrink-0 items-center justify-center rounded-xl border text-lg font-bold ${style.avatar}`}
-          >
-            {initials(candidate.name)}
-          </span>
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-2.5">
-              <h2 id="profile-title" className="text-xl font-bold">
+              <h2 id="profile-title" className="text-3xl font-bold">
                 {candidate.name}
               </h2>
               <span className={`rounded px-1.5 py-0.5 font-mono text-xs font-semibold ${style.tag}`}>
@@ -106,14 +100,37 @@ export function ProfileModal({
           )}
         </div>
 
-        <div className="flex justify-end gap-2.5 border-t border-gray-800 pt-4">
+        <div className="mt-auto flex justify-center gap-2.5 border-t border-gray-800 pt-4 max-[899px]:order-last">
           <button type="button" onClick={onClose} className={secondaryButton}>
             Close
           </button>
-          <button type="button" onClick={onResume} className={primaryButton}>
-            View resume
-          </button>
         </div>
+      </div>
+
+      <div className="flex min-w-0 flex-col gap-3">
+        <h3 className={label}>Resume</h3>
+        {resumeUrl ? (
+          <>
+            <iframe
+              src={resumeUrl}
+              title={`${candidate.name} resume`}
+              className="aspect-[8.5/11] w-full rounded-xl border border-gray-800 bg-black"
+            />
+            <a
+              href={resumeUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={`inline-flex items-center gap-1.5 text-sm text-red-400 hover:text-red-300 ${focusRing}`}
+            >
+              Open in new tab <ArrowUpRight size={16} aria-hidden="true" />
+            </a>
+          </>
+        ) : (
+          <p className="flex min-h-60 flex-1 items-center justify-center rounded-xl border border-dashed border-gray-700 bg-black/50 p-6 text-center font-mono text-sm text-gray-400">
+            No resume file is available for {candidate.name} yet.
+          </p>
+        )}
+      </div>
       </div>
     </Modal>
   );
@@ -169,7 +186,6 @@ export function ResumeModal({
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-3 border-t border-gray-800 px-5 py-4">
-        <p className={eyebrow}>Verified Cornell student document</p>
         <div className="flex flex-wrap gap-2.5">
           <button type="button" onClick={onBack} className={secondaryButton}>
             <ArrowLeft size={16} aria-hidden="true" /> Back to profile

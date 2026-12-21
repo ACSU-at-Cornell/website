@@ -67,7 +67,6 @@ export function ResumeBook() {
         <ProfileModal
           candidate={viewing.candidate}
           onClose={() => setViewing(null)}
-          onResume={() => setViewing({ ...viewing, type: "resume" })}
         />
       )}
       {viewing?.type === "resume" && (
