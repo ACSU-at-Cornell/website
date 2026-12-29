@@ -16,8 +16,15 @@ import { CloseButton, Modal } from "./modal";
 const label = "text-xs font-semibold uppercase tracking-[0.14em] text-gray-400";
 
 // Candidate-supplied links: only https (or same-origin paths) are ever rendered.
+// "Alex Chen" becomes "Alex_Chen_Resume.pdf" (first name, last name) for the Download button.
+function resumeFileName(name: string) {
+  const words = name.normalize("NFC").split(/\s+/).map((word) => word.replace(/[^\p{L}\p{N}-]/gu, "")).filter(Boolean);
+  return `${words.join("_") || "Resume"}${words.length ? "_Resume" : ""}.pdf`;
+}
+
 function safeUrl(url?: string) {
-  return url && (url.startsWith("https://") || /^\/(?!\/)/.test(url)) ? url : undefined;
+  // blob: links are the PDFs we build ourselves from the API's base64 data (see lib/api.ts).
+  return url && (url.startsWith("https://") || url.startsWith("blob:") || /^\/(?!\/)/.test(url)) ? url : undefined;
 }
 
 export function ProfileModal({
@@ -192,7 +199,7 @@ export function ResumeModal({
             <ArrowLeft size={16} aria-hidden="true" /> Back to profile
           </button>
           {url && (
-            <a href={url} download className={secondaryButton}>
+            <a href={url} download={resumeFileName(candidate.name)} className={secondaryButton}>
               Download PDF
             </a>
           )}

@@ -33,7 +33,7 @@ import {
 import { getFirebaseAuth, isCornellGoogleUser } from "@/lib/firebase-client";
 import { cn } from "@/app/lib/utils";
 import { apiMode, submitResume } from "../lib/api";
-import { COLLEGES, GRAD_TERMS, GRAD_YEARS, MAJORS, MAX_MINORS, MAX_SKILLS, MIN_SKILLS } from "../lib/constants";
+import { COLLEGES, GRAD_YEARS, MAJORS, MAX_MINORS, MAX_SKILLS, MIN_SKILLS } from "../lib/constants";
 import {
   addSkills,
   checkResume,
@@ -262,11 +262,15 @@ export function AddResumeForm() {
       const cornell = current && isCornellGoogleUser(current) ? current : null;
       setUser(cornell);
       if (cornell) {
+        // The email always comes from the verified account, never from typing.
         setForm((f) => ({
           ...f,
           name: f.name || cornell.displayName?.trim() || "",
-          email: f.email || cornell.email || "",
+          email: cornell.email || "",
         }));
+      } else {
+        // Signed out (or signed in with a non-Cornell account): back to the sign-in step.
+        setStep(1);
       }
     });
   }, []);
@@ -307,15 +311,18 @@ export function AddResumeForm() {
 
   async function handleSubmit() {
     if (sending) return;
+    if (!user) {
+      setStep(1);
+      return;
+    }
     if (!valid || !form.file) return setTried(true);
     setSending(true);
     setProblem("");
     try {
       await submitResume({
         name: form.name.trim(),
-        email: form.email,
+        email: user.email ?? form.email,
         year: form.year,
-        term: form.term,
         major: form.majors,
         minor: form.minors,
         consent: form.consent,
@@ -344,6 +351,7 @@ export function AddResumeForm() {
   const detailsValid = (Object.keys(errors) as FieldKey[]).every((key) => key === "consent" || !errors[key]);
 
   function next() {
+    if (!user) return; // sign-in is required before any step
     if (step === 2) {
       setTried(true);
       if (!detailsValid) return;
@@ -373,7 +381,7 @@ export function AddResumeForm() {
   );
 
   const selectField = (
-    key: "year" | "term" | "college",
+    key: "year" | "college",
     label: string,
     placeholder: string,
     options: (string | number)[],
@@ -475,11 +483,11 @@ export function AddResumeForm() {
                       type: "email",
                       autoComplete: "email",
                       placeholder: "netid@cornell.edu",
-                                    })}
+                      disabled: true, // greyed out: taken from your signed-in Cornell account
+                    })}
                   </div>
-                  <div className="grid gap-4 sm:grid-cols-3">
+                  <div className="grid gap-4 sm:grid-cols-2">
                     {selectField("year", "Grad year *", "Select year", GRAD_YEARS)}
-                    {selectField("term", "Grad semester *", "Select semester", GRAD_TERMS)}
                     {selectField("college", "College *", "Select college", COLLEGES)}
                   </div>
 
@@ -577,7 +585,7 @@ export function AddResumeForm() {
                   </div>
 
                   <div className="space-y-1.5">
-                    <Label htmlFor="add-file">Resume PDF (max 5 MB) *</Label>
+                    <Label htmlFor="add-file">Resume PDF (max 700 KB) *</Label>
                     <label
                       htmlFor="add-file"
                       onDragOver={(e) => e.preventDefault()}
@@ -612,7 +620,7 @@ export function AddResumeForm() {
                       <span className="font-mono text-xs text-muted-foreground">
                         {form.file
                           ? `${Math.round(form.file.size / 1024)} KB · click to replace`
-                          : "PDF only · 5 MB max · 1-page format recommended"}
+                          : "PDF only · 700 KB max · 1-page format recommended"}
                       </span>
                     </label>
                     <ErrorText id="add-file-error">{shown("file")}</ErrorText>
@@ -633,7 +641,7 @@ export function AddResumeForm() {
                       [
                         ["Name", form.name],
                         ["Email", form.email],
-                        ["Graduation", `${form.term} ${form.year}`],
+                        ["Graduation", form.year],
                         ["College", form.college],
                         ["Major(s)", form.majors.join(", ")],
                         ["Minor(s)", form.minors.join(", ")],
@@ -713,7 +721,7 @@ export function AddResumeForm() {
                   </Button>
                 )}
                 {step < 3 ? (
-                  <Button onClick={next}>
+                  <Button onClick={next} disabled={!user}>
                     {step === 1 ? "Continue" : "Preview"}
                   </Button>
                 ) : (

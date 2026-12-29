@@ -3,7 +3,6 @@ export type Candidate = {
   name: string;
   email: string;
   year: string;
-  term: string;
   major: string[];
   minor: string[];
   college: string;

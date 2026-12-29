@@ -4,7 +4,6 @@ export const SPONSOR_FORM_URL =
 // This year plus the next four, so the list rolls forward on its own.
 const THIS_YEAR = new Date().getFullYear();
 export const GRAD_YEARS = Array.from({ length: 5 }, (_, i) => THIS_YEAR + i);
-export const GRAD_TERMS = ["Fall", "Winter", "Spring", "Summer"];
 
 export const MAJORS = [
   "Computer Science",
@@ -38,7 +37,7 @@ export const DEFAULT_SKILL_FILTERS = ["Python", "SQL", "React", "Java", "TypeScr
 export const MIN_SKILLS = 5;
 export const MAX_SKILLS = 10;
 export const MAX_MINORS = 5;
-export const MAX_RESUME_BYTES = 5 * 1024 * 1024;
+export const MAX_RESUME_BYTES = 700_000; // backend limit (resume is stored inside a Firestore document)
 
 // Colors repeat every 6 years, so any graduation year gets one without a hardcoded list.
 const YEAR_STYLES: { tag: string }[] = [

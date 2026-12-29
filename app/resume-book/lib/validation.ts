@@ -4,7 +4,6 @@ export type FormValues = {
   name: string;
   email: string;
   year: string;
-  term: string;
   majors: string[];
   minors: string[];
   college: string;
@@ -21,7 +20,6 @@ export const emptyForm: FormValues = {
   name: "",
   email: "",
   year: "",
-  term: "",
   majors: [],
   minors: [],
   college: "",
@@ -49,7 +47,7 @@ export function checkResume(file: File) {
   if (file.type !== "application/pdf" && !/\.pdf$/i.test(file.name)) {
     return "Only PDF files are accepted";
   }
-  if (file.size > MAX_RESUME_BYTES) return "File is over 5 MB";
+  if (file.size > MAX_RESUME_BYTES) return "File is over 700 KB";
   return "";
 }
 
@@ -73,7 +71,6 @@ export function validate(form: FormValues) {
         ? ""
         : "Use your @cornell.edu address",
     year: form.year ? "" : "Select a graduation year",
-    term: form.term ? "" : "Select a graduation semester",
     majors: form.majors.length ? "" : "Select at least one major",
     minors: "",
     college: form.college ? "" : "Select a college",
@@ -92,7 +89,6 @@ export const fieldLabels: Record<FieldKey, string> = {
   name: "name",
   email: "email",
   year: "graduation year",
-  term: "graduation semester",
   majors: "major",
   minors: "minors",
   college: "college",
