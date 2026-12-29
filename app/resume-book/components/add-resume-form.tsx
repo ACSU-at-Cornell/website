@@ -2,6 +2,7 @@
 
 import { ArrowUpRight, Check, ShieldAlert, Upload, X } from "lucide-react";
 import Link from "next/link";
+import { onAuthStateChanged, type User } from "firebase/auth";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Button } from "@/app/components/ui/button";
@@ -29,6 +30,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/app/components/ui/select";
+import { getFirebaseAuth, isCornellGoogleUser } from "@/lib/firebase-client";
 import { cn } from "@/app/lib/utils";
 import { apiMode, submitResume } from "../lib/api";
 import { COLLEGES, GRAD_TERMS, GRAD_YEARS, MAJORS, MAX_MINORS, MAX_SKILLS, MIN_SKILLS } from "../lib/constants";
@@ -250,6 +252,24 @@ export function AddResumeForm() {
   const [done, setDone] = useState(false);
   const [step, setStep] = useState<1 | 2 | 3>(1);
   const [fileUrl, setFileUrl] = useState("");
+  const [user, setUser] = useState<User | null>(null);
+
+  // Know whether the student is signed in (Cornell Google account) and prefill their details.
+  useEffect(() => {
+    const auth = getFirebaseAuth();
+    if (!auth) return;
+    return onAuthStateChanged(auth, (current) => {
+      const cornell = current && isCornellGoogleUser(current) ? current : null;
+      setUser(cornell);
+      if (cornell) {
+        setForm((f) => ({
+          ...f,
+          name: f.name || cornell.displayName?.trim() || "",
+          email: f.email || cornell.email || "",
+        }));
+      }
+    });
+  }, []);
 
   const errors = validate(form);
   const missing = (Object.keys(errors) as FieldKey[])
@@ -423,20 +443,27 @@ export function AddResumeForm() {
                   <div className="flex items-center gap-3">
                     <span
                       aria-hidden="true"
-                      className="flex size-9 items-center justify-center rounded-lg bg-primary/15 text-primary"
+                      className={cn(
+                        "flex size-9 items-center justify-center rounded-lg",
+                        user ? "bg-emerald-400/10 text-emerald-400" : "bg-primary/15 text-primary",
+                      )}
                     >
-                      <ShieldAlert size={18} />
+                      {user ? <Check size={18} /> : <ShieldAlert size={18} />}
                     </span>
                     <div>
-                      <p className="text-sm font-semibold">Sign in to add your resume</p>
+                      <p className="text-sm font-semibold">
+                        {user ? "You’re signed in" : "Sign in to add your resume"}
+                      </p>
                       <p className="text-xs text-muted-foreground">
-                        Already signed in? Go ahead and continue.
+                        {user ? user.email : "Use your Cornell Google account."}
                       </p>
                     </div>
                   </div>
-                  <Button nativeButton={false} render={<Link href="/sign-in" />}>
-                    Go to sign in
-                  </Button>
+                  {!user && (
+                    <Button nativeButton={false} render={<Link href="/sign-in?returnTo=/resume-book/add-resume" />}>
+                      Go to sign in
+                    </Button>
+                  )}
                 </div>
               )}
 

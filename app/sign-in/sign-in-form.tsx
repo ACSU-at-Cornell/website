@@ -8,6 +8,7 @@ import {
   signOut,
   type User,
 } from "firebase/auth";
+import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import {
   getFirebaseAuth,
@@ -24,7 +25,13 @@ function SignInHeading({ children }: { children: React.ReactNode }) {
   );
 }
 
+// Only same-site paths, so the sign-in page can't be used to bounce people elsewhere.
+function safeReturnTo(value: string | null) {
+  return value && value.startsWith("/") && !value.startsWith("//") ? value : null;
+}
+
 export function SignInForm() {
+  const router = useRouter();
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
@@ -58,7 +65,11 @@ export function SignInForm() {
     try {
       const provider = new GoogleAuthProvider();
       provider.setCustomParameters({ hd: "cornell.edu" });
-      await signInWithPopup(auth, provider);
+      const result = await signInWithPopup(auth, provider);
+      // Go back where the person came from (for example the resume form), but only
+      // right after a fresh sign-in, not every time they visit this page.
+      const returnTo = safeReturnTo(new URLSearchParams(window.location.search).get("returnTo"));
+      if (returnTo && isCornellGoogleUser(result.user)) router.push(returnTo);
     } catch (err) {
       if (
         err instanceof FirebaseError &&
