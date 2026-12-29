@@ -1,7 +1,10 @@
 // The only file that talks to the backend. See ../BACKEND.md for the contract.
 import type { Candidate } from "./types";
 
-const API_URL = (process.env.NEXT_PUBLIC_RESUME_BOOK_API_URL ?? "").replace(/\/$/, "");
+// Same pattern as getEmails on the events page: use the env var if set, otherwise the
+// production backend, so a deployed build works without any extra setup.
+const DEFAULT_API_URL = "https://website-backend-six-iota.vercel.app";
+const API_URL = (process.env.NEXT_PUBLIC_RESUME_BOOK_API_URL || DEFAULT_API_URL).replace(/\/$/, "");
 const isDev = process.env.NODE_ENV === "development";
 
 /**

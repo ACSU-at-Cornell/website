@@ -5,7 +5,10 @@ owned by a teammate). `lib/api.ts` maps its responses to the `Candidate` type.
 
 ## Configuration
 
-Set at build time (static export), for example in `.env` (git-ignored; `.env.local` is not):
+Optional. By default the frontend uses the production backend
+(`https://website-backend-six-iota.vercel.app`), like `getEmails` on the events page.
+To point somewhere else, set this at build time in `.env` (git-ignored;
+`.env.local` is not), then restart `npm run dev`:
 
 | Variable | Value |
 | --- | --- |
@@ -13,11 +16,12 @@ Set at build time (static export), for example in `.env` (git-ignored; `.env.loc
 
 This is a public value. Never put secrets or API keys in it.
 
-| Setup | Submit | Directory |
-| --- | --- | --- |
-| API URL set | Real | From API |
-| Not set, `npm run dev` | Mock, nothing is sent | 12 fictional profiles, labelled |
-| Not set, production build | Disabled | "No profiles yet" |
+**Careful:** with the default, `npm run dev` talks to the real database, so a test
+submission writes a real record. To test safely, set the variable to a dead URL
+such as `http://localhost:3999` (submit fails, nothing is written).
+
+The old mock mode (sample profiles, nothing sent) only runs if the URL is empty,
+which can no longer happen, so `lib/sample-candidates.ts` is currently unused.
 
 ## Sign-in
 
