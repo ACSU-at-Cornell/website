@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { getCandidates, usingSampleData } from "../lib/api";
 import { SPONSOR_FORM_URL, primaryButton } from "../lib/constants";
@@ -7,7 +8,6 @@ import type { Candidate } from "../lib/types";
 import { ProfileModal, ResumeModal } from "./candidate-modals";
 import { Directory } from "./directory";
 import { Hero } from "./hero";
-import { JoinModal } from "./join-modal";
 
 function SponsorBand() {
   return (
@@ -31,7 +31,7 @@ function SponsorBand() {
 export function ResumeBook() {
   const [candidates, setCandidates] = useState<Candidate[]>([]);
   const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
-  const [joinOpen, setJoinOpen] = useState(false);
+  const router = useRouter();
   const [viewing, setViewing] = useState<{ type: "profile" | "resume"; candidate: Candidate } | null>(
     null,
   );
@@ -52,22 +52,10 @@ export function ResumeBook() {
     load();
   }, [load]);
 
-  // Reopen the join form when SSO sends the student back with ?join=1.
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      const url = new URL(window.location.href);
-      if (url.searchParams.get("join") !== "1") return;
-      url.searchParams.delete("join");
-      window.history.replaceState(window.history.state, "", url);
-      setJoinOpen(true);
-    });
-    return () => clearTimeout(timer);
-  }, []);
-
   return (
     <main className="min-h-screen bg-black pt-16 text-white">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <Hero onSubmitResume={() => setJoinOpen(true)} />
+        <Hero onSubmitResume={() => router.push("/resume-book/add-resume")} />
         <Directory
           candidates={candidates}
           status={status}
@@ -82,7 +70,6 @@ export function ResumeBook() {
         <SponsorBand />
       </div>
 
-      <JoinModal open={joinOpen} onClose={() => setJoinOpen(false)} />
       {viewing?.type === "profile" && (
         <ProfileModal
           candidate={viewing.candidate}

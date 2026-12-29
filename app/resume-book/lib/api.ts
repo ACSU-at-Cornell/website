@@ -41,7 +41,6 @@ export async function getSession(): Promise<Session | null> {
 export async function signIn(): Promise<Session | null> {
   if (authMode === "live") {
     const returnTo = new URL(window.location.href);
-    returnTo.searchParams.set("join", "1");
     const login = new URL(LOGIN_URL, window.location.origin);
     login.searchParams.set("returnTo", returnTo.toString());
     window.location.assign(login.toString());
@@ -62,10 +61,9 @@ export async function submitResume(submission: Submission): Promise<void> {
   if (authMode !== "live") throw new Error("Submissions are not open yet.");
 
   const body = new FormData();
-  const { resume, skills, consent, ...fields } = submission;
+  const { resume, skills, ...fields } = submission;
   Object.entries(fields).forEach(([key, value]) => body.append(key, value));
   skills.forEach((skill) => body.append("skills", skill));
-  body.append("consent", String(consent));
   body.append("resume", resume);
 
   const response = await fetch(`${API_URL}/submissions`, {

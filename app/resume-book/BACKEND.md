@@ -24,7 +24,7 @@ Setting only the API URL loads real candidates but does not enable live sign-in.
 
 ## Endpoints
 
-**Sign-in.** The browser goes to `LOGIN_URL?returnTo=<page URL with ?join=1>`.
+**Sign-in.** The browser goes to `LOGIN_URL?returnTo=<URL of /resume-book/add-resume>`.
 After SSO, set a session cookie and redirect to `returnTo`. Only allow
 `returnTo` values on our own site.
 
@@ -32,7 +32,7 @@ After SSO, set a session cookie and redirect to `returnTo`. Only allow
 
 **`POST {API}/submissions`**: `multipart/form-data` with `name`, `email`,
 `year`, `major`, `college`, `skills` (repeated), `website`, `github`,
-`linkedin`, `consent`, `resume` (PDF). Any 2xx means success.
+`linkedin`, `resume` (PDF). Any 2xx means success.
 
 **`GET {API}/candidates`**: `{"candidates": Candidate[]}` (see `lib/types.ts`).
 
@@ -44,7 +44,7 @@ a cookie that works cross-site.
 - A verified NetID session on submission. Take netid and email from the session,
   not from the form. Disabled fields in the browser are not security.
 - Every form rule again: PDF content and 5 MB limit, 5 to 10 skills, `https`
-  links, consent.
+  links.
 - CSRF protection on the submission.
 - Only approved (enrollment-verified) profiles in `/candidates`.
 - **Decide who may read `/candidates` and resume files.** The page itself is

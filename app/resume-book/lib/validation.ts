@@ -12,7 +12,6 @@ export type FormValues = {
   website: string;
   github: string;
   linkedin: string;
-  consent: boolean;
 };
 
 export const emptyForm: FormValues = {
@@ -27,7 +26,6 @@ export const emptyForm: FormValues = {
   website: "",
   github: "",
   linkedin: "",
-  consent: false,
 };
 
 function isHttpsUrl(value: string, domain?: string) {
@@ -76,7 +74,6 @@ export function validate(form: FormValues) {
     website: isHttpsUrl(form.website) ? "" : "Use a full https:// link",
     github: isHttpsUrl(form.github, "github.com") ? "" : "Use an https://github.com link",
     linkedin: isHttpsUrl(form.linkedin, "linkedin.com") ? "" : "Use an https://linkedin.com link",
-    consent: form.consent ? "" : "Consent is required to submit",
   };
 }
 
@@ -93,5 +90,4 @@ export const fieldLabels: Record<FieldKey, string> = {
   website: "website link",
   github: "GitHub link",
   linkedin: "LinkedIn link",
-  consent: "consent",
 };

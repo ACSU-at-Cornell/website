@@ -32,5 +32,4 @@ export type Submission = {
   website: string;
   github: string;
   linkedin: string;
-  consent: boolean;
 };
