@@ -31,7 +31,7 @@ After SSO, set a session cookie and redirect to `returnTo`. Only allow
 **`GET {API}/session`**: `200 {"netid", "name", "email"}` or `401`.
 
 **`POST {API}/submissions`**: `multipart/form-data` with `name`, `email`,
-`year`, `major`, `college`, `skills` (repeated), `website`, `github`,
+`year`, `majors` (repeated), `minors` (free text, optional), `college`, `skills` (repeated), `website`, `github`,
 `linkedin`, `resume` (PDF). Any 2xx means success.
 
 **`GET {API}/candidates`**: `{"candidates": Candidate[]}` (see `lib/types.ts`).

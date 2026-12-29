@@ -5,6 +5,20 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Button } from "@/app/components/ui/button";
+import { Badge } from "@/app/components/ui/badge";
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/app/components/ui/card";
+import {
+  Combobox,
+  ComboboxChip,
+  ComboboxChips,
+  ComboboxChipsInput,
+  ComboboxContent,
+  ComboboxEmpty,
+  ComboboxItem,
+  ComboboxList,
+  ComboboxValue,
+  useComboboxAnchor,
+} from "@/app/components/ui/combobox";
 import { Input } from "@/app/components/ui/input";
 import { Label } from "@/app/components/ui/label";
 import {
@@ -29,6 +43,11 @@ import {
 } from "../lib/validation";
 
 const STEPS = ["Sign in", "Your details", "Preview"];
+const STEP_INFO = [
+  "Verify that you are a Cornell student with your NetID.",
+  "Tell sponsors about yourself and upload your resume.",
+  "Check that everything looks right, then submit. This is what ACSU sponsors will see.",
+];
 
 function ErrorText({ id, children }: { id: string; children?: string }) {
   return children ? (
@@ -78,6 +97,7 @@ function Stepper({ step }: { step: number }) {
 
 export function AddResumeForm() {
   const router = useRouter();
+  const majorAnchor = useComboboxAnchor();
   const [form, setForm] = useState<FormValues>(emptyForm);
   const [skillInput, setSkillInput] = useState("");
   const [touched, setTouched] = useState<Partial<Record<FieldKey, boolean>>>({});
@@ -164,7 +184,8 @@ export function AddResumeForm() {
         name: form.name.trim(),
         email: form.email,
         year: form.year,
-        major: form.major,
+        majors: form.majors,
+        minors: form.minors.trim(),
         college: form.college,
         skills: form.skills,
         resume: form.file,
@@ -198,7 +219,7 @@ export function AddResumeForm() {
   }
 
   const textField = (
-    key: "name" | "email" | "website" | "github" | "linkedin",
+    key: "name" | "email" | "minors" | "website" | "github" | "linkedin",
     label: string,
     props: React.ComponentProps<"input">,
   ) => (
@@ -218,7 +239,7 @@ export function AddResumeForm() {
   );
 
   const selectField = (
-    key: "year" | "major" | "college",
+    key: "year" | "college",
     label: string,
     placeholder: string,
     options: (string | number)[],
@@ -247,12 +268,6 @@ export function AddResumeForm() {
     </div>
   );
 
-
-  const links = [
-    ["Website", form.website],
-    ["GitHub", form.github],
-    ["LinkedIn", form.linkedin],
-  ].filter(([, url]) => url);
 
   return (
     <main className="min-h-screen bg-black px-4 pb-16 pt-28 text-white">
@@ -283,7 +298,12 @@ export function AddResumeForm() {
               <Stepper step={step} />
             </div>
 
-            <div className="rounded-2xl border bg-card p-6">
+            <Card>
+              <CardHeader>
+                <CardTitle className="text-lg">{STEPS[step - 1]}</CardTitle>
+                <CardDescription>{STEP_INFO[step - 1]}</CardDescription>
+              </CardHeader>
+              <CardContent>
               {step === 1 && (
                 <div role="status" className="flex flex-col items-start gap-4 rounded-xl border p-5">
                   <div className="flex items-center gap-3">
@@ -328,11 +348,52 @@ export function AddResumeForm() {
                       placeholder: "netid@cornell.edu",
                                     })}
                   </div>
-                  <div className="grid gap-4 sm:grid-cols-3">
+                  <div className="grid gap-4 sm:grid-cols-2">
                     {selectField("year", "Grad year *", "Select year", JOIN_YEARS)}
-                    {selectField("major", "Major *", "Select major", MAJORS)}
                     {selectField("college", "College *", "Select college", COLLEGES)}
                   </div>
+
+                  <div className="space-y-1.5">
+                    <Label htmlFor="add-majors">Major(s) *</Label>
+                    <Combobox
+                      multiple
+                      items={MAJORS}
+                      value={form.majors}
+                      onValueChange={(value: string[]) => {
+                        set({ majors: value });
+                        touch("majors");
+                      }}
+                    >
+                      <ComboboxChips ref={majorAnchor} aria-invalid={Boolean(shown("majors"))}>
+                        <ComboboxValue>
+                          {(values: string[]) => (
+                            <>
+                              {values.map((value) => (
+                                <ComboboxChip key={value}>{value}</ComboboxChip>
+                              ))}
+                              <ComboboxChipsInput
+                                id="add-majors"
+                                placeholder={values.length ? "Add another…" : "Search majors"}
+                              />
+                            </>
+                          )}
+                        </ComboboxValue>
+                      </ComboboxChips>
+                      <ComboboxContent anchor={majorAnchor} className="bg-black">
+                        <ComboboxEmpty>No majors found.</ComboboxEmpty>
+                        <ComboboxList>
+                          {(item: string) => (
+                            <ComboboxItem key={item} value={item}>
+                              {item}
+                            </ComboboxItem>
+                          )}
+                        </ComboboxList>
+                      </ComboboxContent>
+                    </Combobox>
+                    <ErrorText id="add-majors-error">{shown("majors")}</ErrorText>
+                  </div>
+
+                  {textField("minors", "Minor(s) (optional)", { placeholder: "e.g. Business, Statistics" })}
 
                   <div className="space-y-1.5">
                     <div className="flex items-baseline justify-between gap-2">
@@ -457,37 +518,45 @@ export function AddResumeForm() {
               )}
 
               {step === 3 && (
-                <div className="flex flex-col gap-4">
-                  <p className="text-sm text-muted-foreground">
-                    This is what ACSU sponsors will see. Go back to change anything.
-                  </p>
-                  <div className="rounded-xl border p-5">
-                    <p className="text-lg font-semibold">{form.name}</p>
-                    <p className="text-sm text-muted-foreground">
-                      {form.major} · {form.college} · Class of {form.year}
-                    </p>
-                    <p className="mt-1 font-mono text-xs text-muted-foreground">{form.email}</p>
-                    <div className="mt-3 flex flex-wrap gap-1.5">
+                <div className="flex flex-col gap-6">
+                  <dl className="grid gap-x-6 gap-y-5 text-sm sm:grid-cols-2">
+                    {(
+                      [
+                        ["Name", form.name],
+                        ["Email", form.email],
+                        ["Graduation year", form.year],
+                        ["College", form.college],
+                        ["Major(s)", form.majors.join(", ")],
+                        ["Minor(s)", form.minors.trim()],
+                        ["Website", form.website],
+                        ["GitHub", form.github],
+                        ["LinkedIn", form.linkedin],
+                        ["Resume", form.file?.name ?? ""],
+                      ] as const
+                    )
+                      .filter(([, value]) => value)
+                      .map(([label, value]) => (
+                        <div key={label} className="min-w-0">
+                          <dt className="text-xs text-muted-foreground">{label}</dt>
+                          <dd className="mt-1 break-words font-medium">{value}</dd>
+                        </div>
+                      ))}
+                  </dl>
+                  <div>
+                    <p className="text-xs text-muted-foreground">Skills</p>
+                    <div className="mt-2 flex flex-wrap gap-1.5">
                       {form.skills.map((skill) => (
-                        <span key={skill} className="rounded-md border bg-muted px-2 py-0.5 font-mono text-xs">
+                        <Badge key={skill} variant="secondary">
                           {skill}
-                        </span>
+                        </Badge>
                       ))}
                     </div>
-                    <p className="mt-3 text-sm">
-                      Resume: <span className="font-semibold">{form.file?.name}</span>
-                    </p>
-                    {links.length > 0 && (
-                      <p className="mt-1 break-all text-xs text-muted-foreground">
-                        {links.map(([name, url]) => `${name}: ${url}`).join(" · ")}
-                      </p>
-                    )}
                   </div>
                 </div>
               )}
-            </div>
+              </CardContent>
 
-            <div className="flex flex-wrap items-center justify-between gap-3">
+              <CardFooter className="flex-wrap items-center justify-between gap-3">
               <p role="status" className="text-xs leading-5 text-destructive-foreground sm:max-w-[50%]">
                 {problem}
               </p>
@@ -511,7 +580,8 @@ export function AddResumeForm() {
                   </Button>
                 )}
               </div>
-            </div>
+              </CardFooter>
+            </Card>
           </div>
         )}
       </div>

@@ -25,7 +25,8 @@ export type Submission = {
   name: string;
   email: string;
   year: string;
-  major: string;
+  majors: string[];
+  minors: string;
   college: string;
   skills: string[];
   resume: File;

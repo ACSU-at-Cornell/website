@@ -4,7 +4,8 @@ export type FormValues = {
   name: string;
   email: string;
   year: string;
-  major: string;
+  majors: string[];
+  minors: string;
   college: string;
   skills: string[];
   file: File | null;
@@ -18,7 +19,8 @@ export const emptyForm: FormValues = {
   name: "",
   email: "",
   year: "",
-  major: "",
+  majors: [],
+  minors: "",
   college: "",
   skills: [],
   file: null,
@@ -67,7 +69,8 @@ export function validate(form: FormValues) {
         ? ""
         : "Use your @cornell.edu address",
     year: form.year ? "" : "Select a graduation year",
-    major: form.major.trim() ? "" : "Select a major",
+    majors: form.majors.length ? "" : "Select at least one major",
+    minors: "",
     college: form.college ? "" : "Select a college",
     skills: short > 0 ? `Add ${short} more skill${short === 1 ? "" : "s"}` : "",
     file: form.file ? "" : form.fileError || "Upload your resume as a PDF",
@@ -83,7 +86,8 @@ export const fieldLabels: Record<FieldKey, string> = {
   name: "name",
   email: "email",
   year: "graduation year",
-  major: "major",
+  majors: "major",
+  minors: "minors",
   college: "college",
   skills: "5+ skills",
   file: "resume PDF",

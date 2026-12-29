@@ -84,7 +84,7 @@ export function Directory({
           .toLowerCase()
           .includes(query)) &&
       (filters.year === "all" || String(c.year) === filters.year) &&
-      (filters.major === "all" || c.major === filters.major) &&
+      (filters.major === "all" || c.major.split(", ").includes(filters.major)) &&
       (filters.college === "all" || c.college === filters.college) &&
       filters.skills.every((s) => c.skills.some((k) => k.toLowerCase() === s.toLowerCase())),
   );

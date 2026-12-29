@@ -10,6 +10,22 @@ export const MAJORS = [
   "ECE",
   "Operations Research",
   "Mathematics",
+  "Statistics",
+  "Data Science",
+  "Physics",
+  "Economics",
+  "Mechanical Engineering",
+  "Civil Engineering",
+  "Chemical Engineering",
+  "Biomedical Engineering",
+  "Biological Engineering",
+  "Environmental Engineering",
+  "Materials Science & Engineering",
+  "Engineering Physics",
+  "Aerospace Engineering",
+  "Systems Engineering",
+  "Applied Economics & Management",
+  "Other",
 ];
 
 export const COLLEGES = ["Bowers CIS", "Engineering", "Arts & Sciences", "CALS"];
