@@ -1,17 +1,15 @@
 // The only file that talks to the backend. See ../BACKEND.md for the contract.
-import type { Candidate, Session, Submission } from "./types";
+import type { Candidate } from "./types";
 
-const LOGIN_URL = process.env.NEXT_PUBLIC_RESUME_BOOK_LOGIN_URL ?? "";
 const API_URL = (process.env.NEXT_PUBLIC_RESUME_BOOK_API_URL ?? "").replace(/\/$/, "");
 const isDev = process.env.NODE_ENV === "development";
 
 /**
- * live: both endpoints configured.
- * mock: local development without endpoints. Nothing is sent anywhere.
- * unavailable: deployed without endpoints. Sign-in and submission are off.
+ * live: API URL configured.
+ * mock: local development without an API. Nothing is sent anywhere.
+ * unavailable: deployed without an API. Submission is off.
  */
-export const authMode: "live" | "mock" | "unavailable" =
-  LOGIN_URL && API_URL ? "live" : isDev ? "mock" : "unavailable";
+export const apiMode: "live" | "mock" | "unavailable" = API_URL ? "live" : isDev ? "mock" : "unavailable";
 
 export const usingSampleData = isDev && !API_URL;
 
@@ -29,36 +27,12 @@ export async function getCandidates(): Promise<Candidate[]> {
   return [];
 }
 
-export async function getSession(): Promise<Session | null> {
-  if (authMode !== "live") return null;
-  const response = await fetch(`${API_URL}/session`, { credentials: "include" });
-  if (response.status === 401) return null;
-  if (!response.ok) throw new Error(`Session request failed (${response.status})`);
-  return response.json();
-}
-
-/** Live mode leaves the page for SSO and resolves with null. */
-export async function signIn(): Promise<Session | null> {
-  if (authMode === "live") {
-    const returnTo = new URL(window.location.href);
-    const login = new URL(LOGIN_URL, window.location.origin);
-    login.searchParams.set("returnTo", returnTo.toString());
-    window.location.assign(login.toString());
-    return null;
-  }
-  if (authMode === "mock") {
-    await new Promise((resolve) => setTimeout(resolve, 600));
-    return { netid: "mock123", name: "Sample Student", email: "mock123@cornell.edu" };
-  }
-  throw new Error("NetID sign-in is not available yet.");
-}
-
-export async function submitResume(submission: Submission): Promise<void> {
-  if (authMode === "mock") {
+export async function submitResume(submission: Candidate): Promise<void> {
+  if (apiMode === "mock") {
     await new Promise((resolve) => setTimeout(resolve, 600));
     return;
   }
-  if (authMode !== "live") throw new Error("Submissions are not open yet.");
+  if (apiMode !== "live") throw new Error("Submissions are not open yet.");
 
   const body = new FormData();
   const { resume, skills, major, minor, ...fields } = submission;
@@ -66,7 +40,7 @@ export async function submitResume(submission: Submission): Promise<void> {
   skills.forEach((skill) => body.append("skills", skill));
   major.forEach((value) => body.append("major", value));
   minor.forEach((value) => body.append("minor", value));
-  body.append("resume", resume);
+  if (resume instanceof File) body.append("resume", resume);
 
   const response = await fetch(`${API_URL}/submissions`, {
     method: "POST",

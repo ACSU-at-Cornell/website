@@ -50,8 +50,8 @@ const YEAR_STYLES: { tag: string }[] = [
   { tag: "bg-blue-400/10 text-blue-400" },
 ];
 
-export function yearStyle(year: number) {
-  return YEAR_STYLES[year % YEAR_STYLES.length];
+export function yearStyle(year: string | number) {
+  return YEAR_STYLES[Number(year) % YEAR_STYLES.length];
 }
 
 export function initials(name: string) {
@@ -63,7 +63,7 @@ export function initials(name: string) {
     .toUpperCase();
 }
 
-export const shortYear = (year: number) => "'" + String(year).slice(-2);
+export const shortYear = (year: string | number) => "'" + String(year).slice(-2);
 
 // Shared class strings so buttons, fields and tags match across the page.
 export const focusRing =

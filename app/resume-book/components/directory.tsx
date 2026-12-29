@@ -107,11 +107,11 @@ export function Directory({
   const results = candidates.filter(
     (c) =>
       (!query ||
-        [c.name, c.netid, ...c.major, ...c.minor, c.college, ...c.skills]
+        [c.name, c.email, ...c.major, ...c.minor, c.college, ...c.skills]
           .join(" ")
           .toLowerCase()
           .includes(query)) &&
-      (filters.year === "all" || String(c.year) === filters.year) &&
+      (filters.year === "all" || c.year === filters.year) &&
       (filters.major === "all" || c.major.includes(filters.major)) &&
       (filters.college === "all" || c.college === filters.college) &&
       filters.skills.every((s) => c.skills.some((k) => k.toLowerCase() === s.toLowerCase())),
@@ -275,7 +275,7 @@ export function Directory({
         ) : (
           <ul className="grid grid-cols-1 gap-5 min-[700px]:grid-cols-2 min-[1100px]:grid-cols-3">
             {visible.map((candidate) => (
-              <li key={candidate.netid} className="flex min-w-0">
+              <li key={candidate.email} className="flex min-w-0">
                 <CandidateCard
                   candidate={candidate}
                   onOpen={() => onOpen(candidate)}

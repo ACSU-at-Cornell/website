@@ -1,25 +1,5 @@
+// One shape for both a student's submission and a directory entry.
 export type Candidate = {
-  netid: string;
-  name: string;
-  email: string;
-  college: string;
-  major: string[];
-  minor: string[];
-  year: number;
-  skills: string[];
-  website?: string;
-  github?: string;
-  linkedin?: string;
-  resumeUrl?: string;
-};
-
-export type Session = {
-  netid: string;
-  name: string;
-  email: string;
-};
-
-export type Submission = {
   name: string;
   email: string;
   year: string;
@@ -28,7 +8,8 @@ export type Submission = {
   minor: string[];
   college: string;
   skills: string[];
-  resume: File;
+  /** The PDF while submitting; a link to it once stored. */
+  resume: File | string;
   website: string;
   github: string;
   linkedin: string;

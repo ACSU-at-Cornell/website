@@ -30,9 +30,8 @@ import {
   SelectValue,
 } from "@/app/components/ui/select";
 import { cn } from "@/app/lib/utils";
-import { authMode, getSession, signIn, submitResume } from "../lib/api";
+import { apiMode, submitResume } from "../lib/api";
 import { COLLEGES, GRAD_TERMS, GRAD_YEARS, MAJORS, MAX_MINORS, MAX_SKILLS, MIN_SKILLS } from "../lib/constants";
-import type { Session } from "../lib/types";
 import {
   addSkills,
   checkResume,
@@ -45,7 +44,7 @@ import {
 
 const STEPS = ["Sign in", "Your details", "Preview"];
 const STEP_INFO = [
-  "Verify that you are a Cornell student with your NetID.",
+  "Sign in with your Cornell account, then continue to the form.",
   "Tell sponsors about yourself and upload your resume.",
   "Check that everything looks right, then submit. This is what ACSU sponsors will see.",
 ];
@@ -246,20 +245,16 @@ export function AddResumeForm() {
   const [skillInput, setSkillInput] = useState("");
   const [touched, setTouched] = useState<Partial<Record<FieldKey, boolean>>>({});
   const [tried, setTried] = useState(false);
-  const [session, setSession] = useState<Session | null>(null);
-  const [verifying, setVerifying] = useState(false);
   const [sending, setSending] = useState(false);
   const [problem, setProblem] = useState("");
   const [done, setDone] = useState(false);
   const [step, setStep] = useState<1 | 2 | 3>(1);
   const [fileUrl, setFileUrl] = useState("");
 
-  const verified = session !== null;
   const errors = validate(form);
   const missing = (Object.keys(errors) as FieldKey[])
     .filter((key) => errors[key])
     .map((key) => fieldLabels[key]);
-  if (!verified) missing.unshift("NetID sign-in");
   const valid = missing.length === 0;
 
   const shown = (key: FieldKey) =>
@@ -267,31 +262,6 @@ export function AddResumeForm() {
 
   const set = (patch: Partial<FormValues>) => setForm((current) => ({ ...current, ...patch }));
   const touch = (key: FieldKey) => setTouched((current) => ({ ...current, [key]: true }));
-
-  function verify(next: Session) {
-    setSession(next);
-    setForm((current) => ({
-      ...current,
-      name: next.name || current.name,
-      email: next.email || current.email,
-    }));
-  }
-
-  // Picks up an existing session, including on return from the SSO redirect.
-  useEffect(() => {
-    if (verified) return;
-    let cancelled = false;
-    getSession()
-      .then((existing) => {
-        if (!cancelled && existing) verify(existing);
-      })
-      .catch(() => {
-        if (!cancelled) setProblem("Couldn’t check your sign-in. Try signing in again.");
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [verified]);
 
   // Local link to the chosen PDF so the preview can open it in a new tab. Nothing is uploaded.
   useEffect(() => {
@@ -303,21 +273,6 @@ export function AddResumeForm() {
       setFileUrl("");
     };
   }, [step, form.file]);
-
-  async function handleSignIn() {
-    setVerifying(true);
-    setProblem("");
-    try {
-      const next = await signIn();
-      if (next) {
-        verify(next);
-        setVerifying(false);
-      }
-    } catch (error) {
-      setProblem(error instanceof Error ? error.message : "Sign-in failed.");
-      setVerifying(false);
-    }
-  }
 
   function commitSkill() {
     if (skillInput.trim()) setForm((f) => ({ ...f, skills: addSkills(f.skills, skillInput) }));
@@ -443,7 +398,7 @@ export function AddResumeForm() {
             <p className="max-w-sm text-sm text-muted-foreground">
               Your profile will appear in the directory once ACSU verifies your enrollment.
             </p>
-            {authMode === "mock" && (
+            {apiMode === "mock" && (
               <p className="font-mono text-xs text-yellow-400">Mock submission: nothing was sent.</p>
             )}
             <Button nativeButton={false} render={<Link href="/resume-book" />} className="mt-3">
@@ -464,36 +419,24 @@ export function AddResumeForm() {
               </CardHeader>
               <CardContent>
               {step === 1 && (
-                <div role="status" className="flex flex-col items-start gap-4 rounded-xl border p-5">
+                <div className="flex flex-col items-start gap-4 rounded-xl border p-5">
                   <div className="flex items-center gap-3">
                     <span
                       aria-hidden="true"
-                      className={cn(
-                        "flex size-9 items-center justify-center rounded-lg",
-                        verified ? "bg-emerald-400/10 text-emerald-400" : "bg-primary/15 text-primary",
-                      )}
+                      className="flex size-9 items-center justify-center rounded-lg bg-primary/15 text-primary"
                     >
-                      {verified ? <Check size={18} /> : <ShieldAlert size={18} />}
+                      <ShieldAlert size={18} />
                     </span>
                     <div>
-                      <p className="text-sm font-semibold">
-                        {verified ? "Verified Cornell student" : "Cornell NetID verification required"}
-                      </p>
-                      <p className="font-mono text-xs text-muted-foreground">
-                        {session
-                          ? `${session.netid} · Cornell University`
-                          : authMode === "unavailable"
-                            ? "Submissions are not open yet"
-                            : "Sign in to add your resume"}
-                        {authMode === "mock" && " · mock sign-in (local only)"}
+                      <p className="text-sm font-semibold">Sign in to add your resume</p>
+                      <p className="text-xs text-muted-foreground">
+                        Already signed in? Go ahead and continue.
                       </p>
                     </div>
                   </div>
-                  {!verified && (
-                    <Button onClick={handleSignIn} disabled={verifying || authMode === "unavailable"}>
-                      {verifying ? "Verifying…" : "Sign in with NetID"}
-                    </Button>
-                  )}
+                  <Button nativeButton={false} render={<Link href="/sign-in" />}>
+                    Go to sign in
+                  </Button>
                 </div>
               )}
 
@@ -743,7 +686,7 @@ export function AddResumeForm() {
                   </Button>
                 )}
                 {step < 3 ? (
-                  <Button onClick={next} disabled={step === 1 && !verified}>
+                  <Button onClick={next}>
                     {step === 1 ? "Continue" : "Preview"}
                   </Button>
                 ) : (

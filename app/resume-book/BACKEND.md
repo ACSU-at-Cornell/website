@@ -5,36 +5,36 @@ The frontend is finished against placeholder endpoints. The shapes below are a
 
 ## Configuration
 
-Set both at build time (static export), for example in `.env.local`:
+Set at build time (static export), for example in `.env.local`:
 
 | Variable | Value |
 | --- | --- |
-| `NEXT_PUBLIC_RESUME_BOOK_LOGIN_URL` | URL that starts Cornell NetID sign-in |
 | `NEXT_PUBLIC_RESUME_BOOK_API_URL` | Base URL of the Resume Book API |
 
-These are public values. Never put secrets or API keys in them.
+This is a public value. Never put secrets or API keys in it.
 
-| Setup | Sign-in and submit | Directory |
+| Setup | Submit | Directory |
 | --- | --- | --- |
-| API URL and login URL set | Real | From API |
+| API URL set | Real | From API |
 | Not set, `npm run dev` | Mock, nothing is sent | 12 fictional profiles, labelled |
 | Not set, production build | Disabled | "No profiles yet" |
 
-Setting only the API URL loads real candidates but does not enable live sign-in.
+## Sign-in
+
+Not built yet. The plan is Firebase login (`/sign-in`). Step 1 of the add-resume
+page only links to it. Once login exists, the page should check the user is
+signed in before submitting.
 
 ## Endpoints
 
-**Sign-in.** The browser goes to `LOGIN_URL?returnTo=<URL of /resume-book/add-resume>`.
-After SSO, set a session cookie and redirect to `returnTo`. Only allow
-`returnTo` values on our own site.
-
-**`GET {API}/session`**: `200 {"netid", "name", "email"}` or `401`.
+There is one shape, `Candidate` (`lib/types.ts`), for both a submission and a
+directory entry.
 
 **`POST {API}/submissions`**: `multipart/form-data` with `name`, `email`,
 `year`, `term` (Fall, Winter, Spring or Summer), `major` (repeated), `minor` (repeated, optional), `college`, `skills` (repeated), `website`, `github`,
 `linkedin`, `consent` (`"true"`; the form requires it before submitting), `resume` (PDF). Any 2xx means success.
 
-**`GET {API}/candidates`**: `{"candidates": Candidate[]}` (see `lib/types.ts`).
+**`GET {API}/candidates`**: `{"candidates": Candidate[]}`. `resume` is a URL string here.
 `major` and `minor` are string arrays (double majors and minors are searched
 and filtered individually). There is no photo, degree, seeking or highlight field.
 
@@ -43,8 +43,8 @@ a cookie that works cross-site.
 
 ## Server must enforce
 
-- A verified NetID session on submission. Take netid and email from the session,
-  not from the form. Disabled fields in the browser are not security.
+- A verified login on submission, and an `@cornell.edu` email taken from that
+  login, not from the form. Checks in the browser are not security.
 - Every form rule again: PDF content and 5 MB limit, 5 to 10 skills, `https`
   links.
 - CSRF protection on the submission.

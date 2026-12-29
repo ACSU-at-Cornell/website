@@ -28,7 +28,7 @@ export function ProfileModal({
   onClose: () => void;
 }) {
   const style = yearStyle(candidate.year);
-  const resumeUrl = safeUrl(candidate.resumeUrl);
+  const resumeUrl = typeof candidate.resume === "string" ? safeUrl(candidate.resume) : undefined;
   const links = [
     ["Website", safeUrl(candidate.website)],
     ["GitHub", safeUrl(candidate.github)],
@@ -146,7 +146,7 @@ export function ResumeModal({
   onClose: () => void;
   onBack: () => void;
 }) {
-  const url = safeUrl(candidate.resumeUrl);
+  const url = typeof candidate.resume === "string" ? safeUrl(candidate.resume) : undefined;
 
   return (
     <Modal onClose={onClose} labelledBy="resume-title" className="max-w-3xl">
