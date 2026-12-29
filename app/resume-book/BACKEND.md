@@ -31,10 +31,12 @@ After SSO, set a session cookie and redirect to `returnTo`. Only allow
 **`GET {API}/session`**: `200 {"netid", "name", "email"}` or `401`.
 
 **`POST {API}/submissions`**: `multipart/form-data` with `name`, `email`,
-`year`, `term` (Fall, Winter, Spring or Summer), `majors` (repeated), `minors` (free text, optional), `college`, `skills` (repeated), `website`, `github`,
-`linkedin`, `resume` (PDF). Any 2xx means success.
+`year`, `term` (Fall, Winter, Spring or Summer), `major` (repeated), `minor` (repeated, optional), `college`, `skills` (repeated), `website`, `github`,
+`linkedin`, `consent` (`"true"`; the form requires it before submitting), `resume` (PDF). Any 2xx means success.
 
 **`GET {API}/candidates`**: `{"candidates": Candidate[]}` (see `lib/types.ts`).
+`major` and `minor` are string arrays (double majors and minors are searched
+and filtered individually). There is no photo, degree, seeking or highlight field.
 
 All requests send cookies, so a different origin needs CORS with credentials and
 a cookie that works cross-site.

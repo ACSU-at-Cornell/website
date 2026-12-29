@@ -37,16 +37,17 @@ export const DEFAULT_SKILL_FILTERS = ["Python", "SQL", "React", "Java", "TypeScr
 
 export const MIN_SKILLS = 5;
 export const MAX_SKILLS = 10;
+export const MAX_MINORS = 5;
 export const MAX_RESUME_BYTES = 5 * 1024 * 1024;
 
 // Colors repeat every 6 years, so any graduation year gets one without a hardcoded list.
-const YEAR_STYLES: { avatar: string; tag: string }[] = [
-  { avatar: "border-red-400/40 bg-red-400/10 text-red-400", tag: "bg-red-400/10 text-red-400" },
-  { avatar: "border-violet-400/40 bg-violet-400/10 text-violet-400", tag: "bg-violet-400/10 text-violet-400" },
-  { avatar: "border-emerald-400/40 bg-emerald-400/10 text-emerald-400", tag: "bg-emerald-400/10 text-emerald-400" },
-  { avatar: "border-yellow-400/40 bg-yellow-400/10 text-yellow-400", tag: "bg-yellow-400/10 text-yellow-400" },
-  { avatar: "border-orange-400/40 bg-orange-400/10 text-orange-400", tag: "bg-orange-400/10 text-orange-400" },
-  { avatar: "border-blue-400/40 bg-blue-400/10 text-blue-400", tag: "bg-blue-400/10 text-blue-400" },
+const YEAR_STYLES: { tag: string }[] = [
+  { tag: "bg-red-400/10 text-red-400" },
+  { tag: "bg-violet-400/10 text-violet-400" },
+  { tag: "bg-emerald-400/10 text-emerald-400" },
+  { tag: "bg-yellow-400/10 text-yellow-400" },
+  { tag: "bg-orange-400/10 text-orange-400" },
+  { tag: "bg-blue-400/10 text-blue-400" },
 ];
 
 export function yearStyle(year: number) {

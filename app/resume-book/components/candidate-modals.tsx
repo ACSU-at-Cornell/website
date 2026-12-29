@@ -58,7 +58,8 @@ export function ProfileModal({
 
         <dl className="grid grid-cols-2 gap-3">
           {[
-            ["Major", candidate.major],
+            ["Major", candidate.major.join(", ")],
+            ...(candidate.minor.length ? [["Minor", candidate.minor.join(", ")]] : []),
             ["College", candidate.college],
           ].map(([term, value]) => (
             <div key={term} className="rounded-lg border border-gray-800 bg-black/50 px-3.5 py-3">
@@ -155,7 +156,7 @@ export function ResumeModal({
             {candidate.name} · Resume
           </h2>
           <p className="mt-0.5 font-mono text-xs text-gray-400">
-            {candidate.degree} · {candidate.year}
+            {candidate.major.join(", ")} · {candidate.year}
           </p>
         </div>
         <CloseButton onClick={onClose} />

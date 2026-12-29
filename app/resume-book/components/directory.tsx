@@ -107,12 +107,12 @@ export function Directory({
   const results = candidates.filter(
     (c) =>
       (!query ||
-        [c.name, c.netid, c.highlight, c.major, ...c.skills]
+        [c.name, c.netid, ...c.major, ...c.minor, c.college, ...c.skills]
           .join(" ")
           .toLowerCase()
           .includes(query)) &&
       (filters.year === "all" || String(c.year) === filters.year) &&
-      (filters.major === "all" || c.major.split(", ").includes(filters.major)) &&
+      (filters.major === "all" || c.major.includes(filters.major)) &&
       (filters.college === "all" || c.college === filters.college) &&
       filters.skills.every((s) => c.skills.some((k) => k.toLowerCase() === s.toLowerCase())),
   );

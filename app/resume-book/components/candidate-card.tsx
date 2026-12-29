@@ -1,4 +1,4 @@
-import { ArrowRight, FileText, Star } from "lucide-react";
+import { FileText } from "lucide-react";
 import { focusRing, shortYear, skillTag, yearStyle } from "../lib/constants";
 import type { Candidate } from "../lib/types";
 
@@ -42,14 +42,19 @@ export function CandidateCard({
       </div>
 
       <div className="flex flex-col gap-1.5 text-sm leading-snug text-gray-400">
-        <p className="text-white">{candidate.degree}</p>
         <p>
-          <span className="mr-2 font-mono text-xs uppercase text-gray-500">Seeking</span>
-          {candidate.seeking}
+          <span className="mr-2 font-mono text-xs uppercase text-gray-500">Major</span>
+          <span className="text-white">{candidate.major.join(", ")}</span>
         </p>
-        <p className="flex items-center gap-1.5">
-          <Star size={14} aria-hidden="true" className="shrink-0" />
-          <span className="truncate">{candidate.highlight}</span>
+        {candidate.minor.length > 0 && (
+          <p>
+            <span className="mr-2 font-mono text-xs uppercase text-gray-500">Minor</span>
+            {candidate.minor.join(", ")}
+          </p>
+        )}
+        <p>
+          <span className="mr-2 font-mono text-xs uppercase text-gray-500">College</span>
+          {candidate.college}
         </p>
       </div>
 

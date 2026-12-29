@@ -1,11 +1,12 @@
 "use client";
 
-import { Check, ShieldAlert, Upload, X } from "lucide-react";
+import { ArrowUpRight, Check, ShieldAlert, Upload, X } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Button } from "@/app/components/ui/button";
 import { Badge } from "@/app/components/ui/badge";
+import { Checkbox } from "@/app/components/ui/checkbox";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/app/components/ui/card";
 import {
   Combobox,
@@ -30,7 +31,7 @@ import {
 } from "@/app/components/ui/select";
 import { cn } from "@/app/lib/utils";
 import { authMode, getSession, signIn, submitResume } from "../lib/api";
-import { COLLEGES, GRAD_TERMS, GRAD_YEARS, MAJORS, MAX_SKILLS, MIN_SKILLS } from "../lib/constants";
+import { COLLEGES, GRAD_TERMS, GRAD_YEARS, MAJORS, MAX_MINORS, MAX_SKILLS, MIN_SKILLS } from "../lib/constants";
 import type { Session } from "../lib/types";
 import {
   addSkills,
@@ -95,9 +96,152 @@ function Stepper({ step }: { step: number }) {
   );
 }
 
+function TagInput({
+  id,
+  label,
+  value,
+  onChange,
+  max,
+  placeholder,
+  hint,
+}: {
+  id: string;
+  label: string;
+  value: string[];
+  onChange: (value: string[]) => void;
+  max: number;
+  placeholder: string;
+  hint: string;
+}) {
+  const [text, setText] = useState("");
+  const full = value.length >= max;
+
+  function add(input: string) {
+    const next = [...value];
+    for (const raw of input.split(",")) {
+      const tag = raw.trim();
+      if (tag && next.length < max && !next.some((t) => t.toLowerCase() === tag.toLowerCase())) next.push(tag);
+    }
+    if (next.length !== value.length) onChange(next);
+  }
+
+  return (
+    <div className="space-y-1.5">
+      <Label htmlFor={id}>{label}</Label>
+      <div className="flex min-h-9 flex-wrap items-center gap-1.5 rounded-lg border border-input p-1.5 focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/50">
+        {value.map((tag) => (
+          <span
+            key={tag}
+            className="inline-flex items-center gap-1 rounded-md border bg-muted py-0.5 pl-2.5 pr-1 font-mono text-xs"
+          >
+            {tag}
+            <button
+              type="button"
+              aria-label={`Remove ${tag}`}
+              onClick={() => onChange(value.filter((t) => t !== tag))}
+              className="flex size-5 cursor-pointer items-center justify-center rounded text-muted-foreground hover:text-primary"
+            >
+              <X size={12} />
+            </button>
+          </span>
+        ))}
+        <input
+          id={id}
+          value={text}
+          disabled={full}
+          placeholder={full ? "Maximum reached" : value.length ? "Add another…" : placeholder}
+          aria-describedby={`${id}-hint`}
+          onChange={(e) => {
+            const next = e.target.value;
+            if (!next.includes(",")) return setText(next);
+            add(next);
+            setText("");
+          }}
+          onKeyDown={(e) => {
+            if (e.key === "Enter") {
+              e.preventDefault();
+              add(text);
+              setText("");
+            } else if (e.key === "Backspace" && !text && value.length) {
+              onChange(value.slice(0, -1));
+            }
+          }}
+          onBlur={() => {
+            add(text);
+            setText("");
+          }}
+          className="h-6 min-w-40 flex-1 bg-transparent px-1 text-sm outline-none placeholder:text-muted-foreground"
+        />
+      </div>
+      <p id={`${id}-hint`} className="text-xs text-muted-foreground">
+        {full ? `Maximum of ${max} reached` : hint}
+      </p>
+    </div>
+  );
+}
+
+function MultiSelect({
+  id,
+  label,
+  items,
+  value,
+  onChange,
+  onTouch,
+  placeholder,
+  error,
+}: {
+  id: string;
+  label: string;
+  items: string[];
+  value: string[];
+  onChange: (value: string[]) => void;
+  onTouch?: () => void;
+  placeholder: string;
+  error?: string;
+}) {
+  const anchor = useComboboxAnchor();
+  return (
+    <div className="space-y-1.5">
+      <Label htmlFor={id}>{label}</Label>
+      <Combobox
+        multiple
+        items={items}
+        value={value}
+        onValueChange={(next: string[]) => {
+          onChange(next);
+          onTouch?.();
+        }}
+      >
+        <ComboboxChips ref={anchor} aria-invalid={Boolean(error)}>
+          <ComboboxValue>
+            {(values: string[]) => (
+              <>
+                {values.map((item) => (
+                  <ComboboxChip key={item}>{item}</ComboboxChip>
+                ))}
+                <ComboboxChipsInput id={id} placeholder={values.length ? "Add another…" : placeholder} />
+              </>
+            )}
+          </ComboboxValue>
+        </ComboboxChips>
+        <ComboboxContent anchor={anchor} className="bg-black">
+          <ComboboxEmpty>No results found.</ComboboxEmpty>
+          <ComboboxList>
+            {(item: string) => (
+              <ComboboxItem key={item} value={item}>
+                {item}
+              </ComboboxItem>
+            )}
+          </ComboboxList>
+        </ComboboxContent>
+      </Combobox>
+      <ErrorText id={`${id}-error`}>{error}</ErrorText>
+    </div>
+  );
+}
+
 export function AddResumeForm() {
   const router = useRouter();
-  const majorAnchor = useComboboxAnchor();
   const [form, setForm] = useState<FormValues>(emptyForm);
   const [skillInput, setSkillInput] = useState("");
   const [touched, setTouched] = useState<Partial<Record<FieldKey, boolean>>>({});
@@ -108,6 +252,7 @@ export function AddResumeForm() {
   const [problem, setProblem] = useState("");
   const [done, setDone] = useState(false);
   const [step, setStep] = useState<1 | 2 | 3>(1);
+  const [fileUrl, setFileUrl] = useState("");
 
   const verified = session !== null;
   const errors = validate(form);
@@ -148,6 +293,17 @@ export function AddResumeForm() {
     };
   }, [verified]);
 
+  // Local link to the chosen PDF so the preview can open it in a new tab. Nothing is uploaded.
+  useEffect(() => {
+    if (step !== 3 || !form.file) return;
+    const url = URL.createObjectURL(form.file);
+    setFileUrl(url);
+    return () => {
+      URL.revokeObjectURL(url);
+      setFileUrl("");
+    };
+  }, [step, form.file]);
+
   async function handleSignIn() {
     setVerifying(true);
     setProblem("");
@@ -185,8 +341,9 @@ export function AddResumeForm() {
         email: form.email,
         year: form.year,
         term: form.term,
-        majors: form.majors,
-        minors: form.minors.trim(),
+        major: form.majors,
+        minor: form.minors,
+        consent: form.consent,
         college: form.college,
         skills: form.skills,
         resume: form.file,
@@ -208,7 +365,8 @@ export function AddResumeForm() {
 
   const full = form.skills.length >= MAX_SKILLS;
   const skillError = form.skills.length < MIN_SKILLS && (tried || touched.skills) ? errors.skills : "";
-  const detailsValid = Object.values(errors).every((e) => !e);
+  // Consent is agreed on the preview step, so it must not block step 2.
+  const detailsValid = (Object.keys(errors) as FieldKey[]).every((key) => key === "consent" || !errors[key]);
 
   function next() {
     if (step === 2) {
@@ -220,7 +378,7 @@ export function AddResumeForm() {
   }
 
   const textField = (
-    key: "name" | "email" | "minors" | "website" | "github" | "linkedin",
+    key: "name" | "email" | "website" | "github" | "linkedin",
     label: string,
     props: React.ComponentProps<"input">,
   ) => (
@@ -355,47 +513,26 @@ export function AddResumeForm() {
                     {selectField("college", "College *", "Select college", COLLEGES)}
                   </div>
 
-                  <div className="space-y-1.5">
-                    <Label htmlFor="add-majors">Major(s) *</Label>
-                    <Combobox
-                      multiple
-                      items={MAJORS}
-                      value={form.majors}
-                      onValueChange={(value: string[]) => {
-                        set({ majors: value });
-                        touch("majors");
-                      }}
-                    >
-                      <ComboboxChips ref={majorAnchor} aria-invalid={Boolean(shown("majors"))}>
-                        <ComboboxValue>
-                          {(values: string[]) => (
-                            <>
-                              {values.map((value) => (
-                                <ComboboxChip key={value}>{value}</ComboboxChip>
-                              ))}
-                              <ComboboxChipsInput
-                                id="add-majors"
-                                placeholder={values.length ? "Add another…" : "Search majors"}
-                              />
-                            </>
-                          )}
-                        </ComboboxValue>
-                      </ComboboxChips>
-                      <ComboboxContent anchor={majorAnchor} className="bg-black">
-                        <ComboboxEmpty>No majors found.</ComboboxEmpty>
-                        <ComboboxList>
-                          {(item: string) => (
-                            <ComboboxItem key={item} value={item}>
-                              {item}
-                            </ComboboxItem>
-                          )}
-                        </ComboboxList>
-                      </ComboboxContent>
-                    </Combobox>
-                    <ErrorText id="add-majors-error">{shown("majors")}</ErrorText>
-                  </div>
+                  <MultiSelect
+                    id="add-majors"
+                    label="Major(s) *"
+                    items={MAJORS}
+                    value={form.majors}
+                    onChange={(majors) => set({ majors })}
+                    onTouch={() => touch("majors")}
+                    placeholder="Search majors"
+                    error={shown("majors")}
+                  />
 
-                  {textField("minors", "Minor(s) (optional)", { placeholder: "e.g. Business, Statistics" })}
+                  <TagInput
+                    id="add-minors"
+                    label="Minor(s) (optional)"
+                    value={form.minors}
+                    onChange={(minors) => set({ minors })}
+                    max={MAX_MINORS}
+                    placeholder="Type a minor and press Enter"
+                    hint="Press Enter or comma to add"
+                  />
 
                   <div className="space-y-1.5">
                     <div className="flex items-baseline justify-between gap-2">
@@ -529,7 +666,7 @@ export function AddResumeForm() {
                         ["Graduation", `${form.term} ${form.year}`],
                         ["College", form.college],
                         ["Major(s)", form.majors.join(", ")],
-                        ["Minor(s)", form.minors.trim()],
+                        ["Minor(s)", form.minors.join(", ")],
                         ["Website", form.website],
                         ["GitHub", form.github],
                         ["LinkedIn", form.linkedin],
@@ -540,7 +677,21 @@ export function AddResumeForm() {
                       .map(([label, value]) => (
                         <div key={label} className="min-w-0">
                           <dt className="text-xs text-muted-foreground">{label}</dt>
-                          <dd className="mt-1 break-words font-medium">{value}</dd>
+                          <dd className="mt-1 break-words font-medium">
+                            {label === "Resume" && fileUrl ? (
+                              <a
+                                href={fileUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="inline-flex items-center gap-1 break-all text-red-400 underline-offset-4 hover:text-red-300 hover:underline"
+                              >
+                                {value}
+                                <ArrowUpRight size={14} aria-hidden="true" className="shrink-0" />
+                              </a>
+                            ) : (
+                              value
+                            )}
+                          </dd>
                         </div>
                       ))}
                   </dl>
@@ -553,6 +704,25 @@ export function AddResumeForm() {
                         </Badge>
                       ))}
                     </div>
+                  </div>
+                  <div>
+                    <div className="flex items-start gap-3">
+                      <Checkbox
+                        id="add-consent"
+                        checked={form.consent}
+                        onCheckedChange={(checked) => {
+                          set({ consent: checked === true });
+                          touch("consent");
+                        }}
+                        aria-describedby={shown("consent") ? "add-consent-error" : undefined}
+                        className="mt-1"
+                      />
+                      <Label htmlFor="add-consent" className="text-sm font-normal leading-6">
+                        I certify that I am currently an enrolled Cornell student and consent to sharing my resume and
+                        profile information with verified ACSU sponsors and recruiters.
+                      </Label>
+                    </div>
+                    <ErrorText id="add-consent-error">{shown("consent")}</ErrorText>
                   </div>
                 </div>
               )}

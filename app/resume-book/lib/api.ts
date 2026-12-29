@@ -61,10 +61,11 @@ export async function submitResume(submission: Submission): Promise<void> {
   if (authMode !== "live") throw new Error("Submissions are not open yet.");
 
   const body = new FormData();
-  const { resume, skills, majors, ...fields } = submission;
-  Object.entries(fields).forEach(([key, value]) => body.append(key, value));
+  const { resume, skills, major, minor, ...fields } = submission;
+  Object.entries(fields).forEach(([key, value]) => body.append(key, String(value)));
   skills.forEach((skill) => body.append("skills", skill));
-  majors.forEach((major) => body.append("majors", major));
+  major.forEach((value) => body.append("major", value));
+  minor.forEach((value) => body.append("minor", value));
   body.append("resume", resume);
 
   const response = await fetch(`${API_URL}/submissions`, {
