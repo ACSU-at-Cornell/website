@@ -25,6 +25,7 @@ export type Submission = {
   name: string;
   email: string;
   year: string;
+  term: string;
   majors: string[];
   minors: string;
   college: string;

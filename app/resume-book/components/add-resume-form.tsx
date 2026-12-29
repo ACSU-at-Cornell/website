@@ -30,7 +30,7 @@ import {
 } from "@/app/components/ui/select";
 import { cn } from "@/app/lib/utils";
 import { authMode, getSession, signIn, submitResume } from "../lib/api";
-import { COLLEGES, JOIN_YEARS, MAJORS, MAX_SKILLS, MIN_SKILLS } from "../lib/constants";
+import { COLLEGES, GRAD_TERMS, GRAD_YEARS, MAJORS, MAX_SKILLS, MIN_SKILLS } from "../lib/constants";
 import type { Session } from "../lib/types";
 import {
   addSkills,
@@ -184,6 +184,7 @@ export function AddResumeForm() {
         name: form.name.trim(),
         email: form.email,
         year: form.year,
+        term: form.term,
         majors: form.majors,
         minors: form.minors.trim(),
         college: form.college,
@@ -239,7 +240,7 @@ export function AddResumeForm() {
   );
 
   const selectField = (
-    key: "year" | "college",
+    key: "year" | "term" | "college",
     label: string,
     placeholder: string,
     options: (string | number)[],
@@ -348,8 +349,9 @@ export function AddResumeForm() {
                       placeholder: "netid@cornell.edu",
                                     })}
                   </div>
-                  <div className="grid gap-4 sm:grid-cols-2">
-                    {selectField("year", "Grad year *", "Select year", JOIN_YEARS)}
+                  <div className="grid gap-4 sm:grid-cols-3">
+                    {selectField("year", "Grad year *", "Select year", GRAD_YEARS)}
+                    {selectField("term", "Grad semester *", "Select semester", GRAD_TERMS)}
                     {selectField("college", "College *", "Select college", COLLEGES)}
                   </div>
 
@@ -524,7 +526,7 @@ export function AddResumeForm() {
                       [
                         ["Name", form.name],
                         ["Email", form.email],
-                        ["Graduation year", form.year],
+                        ["Graduation", `${form.term} ${form.year}`],
                         ["College", form.college],
                         ["Major(s)", form.majors.join(", ")],
                         ["Minor(s)", form.minors.trim()],

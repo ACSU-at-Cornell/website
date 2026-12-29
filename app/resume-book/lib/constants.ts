@@ -1,8 +1,10 @@
 export const SPONSOR_FORM_URL =
   "https://docs.google.com/forms/d/e/1FAIpQLSfFnARc-3RkUUpLM7KTCDvldQ-6o1xYEB8Zc40UWLLt7H9WHw/viewform";
 
-export const FILTER_YEARS = [2025, 2026, 2027, 2028, 2029, 2030];
-export const JOIN_YEARS = [2027, 2028, 2029, 2030];
+// This year plus the next four, so the list rolls forward on its own.
+const THIS_YEAR = new Date().getFullYear();
+export const GRAD_YEARS = Array.from({ length: 5 }, (_, i) => THIS_YEAR + i);
+export const GRAD_TERMS = ["Fall", "Winter", "Spring", "Summer"];
 
 export const MAJORS = [
   "Computer Science",
@@ -43,22 +45,18 @@ export const MIN_SKILLS = 5;
 export const MAX_SKILLS = 10;
 export const MAX_RESUME_BYTES = 5 * 1024 * 1024;
 
-const YEAR_STYLES: Record<number, { avatar: string; tag: string }> = {
-  2025: { avatar: "border-blue-400/40 bg-blue-400/10 text-blue-400", tag: "bg-blue-400/10 text-blue-400" },
-  2026: { avatar: "border-red-400/40 bg-red-400/10 text-red-400", tag: "bg-red-400/10 text-red-400" },
-  2027: { avatar: "border-violet-400/40 bg-violet-400/10 text-violet-400", tag: "bg-violet-400/10 text-violet-400" },
-  2028: { avatar: "border-emerald-400/40 bg-emerald-400/10 text-emerald-400", tag: "bg-emerald-400/10 text-emerald-400" },
-  2029: { avatar: "border-yellow-400/40 bg-yellow-400/10 text-yellow-400", tag: "bg-yellow-400/10 text-yellow-400" },
-  2030: { avatar: "border-orange-400/40 bg-orange-400/10 text-orange-400", tag: "bg-orange-400/10 text-orange-400" },
-};
+// Colors repeat every 6 years, so any graduation year gets one without a hardcoded list.
+const YEAR_STYLES: { avatar: string; tag: string }[] = [
+  { avatar: "border-red-400/40 bg-red-400/10 text-red-400", tag: "bg-red-400/10 text-red-400" },
+  { avatar: "border-violet-400/40 bg-violet-400/10 text-violet-400", tag: "bg-violet-400/10 text-violet-400" },
+  { avatar: "border-emerald-400/40 bg-emerald-400/10 text-emerald-400", tag: "bg-emerald-400/10 text-emerald-400" },
+  { avatar: "border-yellow-400/40 bg-yellow-400/10 text-yellow-400", tag: "bg-yellow-400/10 text-yellow-400" },
+  { avatar: "border-orange-400/40 bg-orange-400/10 text-orange-400", tag: "bg-orange-400/10 text-orange-400" },
+  { avatar: "border-blue-400/40 bg-blue-400/10 text-blue-400", tag: "bg-blue-400/10 text-blue-400" },
+];
 
 export function yearStyle(year: number) {
-  return (
-    YEAR_STYLES[year] ?? {
-      avatar: "border-gray-600 bg-gray-800 text-gray-300",
-      tag: "bg-gray-800 text-gray-300",
-    }
-  );
+  return YEAR_STYLES[year % YEAR_STYLES.length];
 }
 
 export function initials(name: string) {

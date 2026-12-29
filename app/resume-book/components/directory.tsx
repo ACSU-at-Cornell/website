@@ -5,7 +5,7 @@ import { useRef, useState, useSyncExternalStore } from "react";
 import { flushSync } from "react-dom";
 import {
   COLLEGES,
-  FILTER_YEARS,
+  GRAD_YEARS,
   MAJORS,
   SKILL_FILTERS,
   eyebrow,
@@ -99,7 +99,7 @@ export function Directory({
   const hasFilters = Boolean(query) || selectCount > 0 || filters.skills.length > 0;
 
   const selects = [
-    { key: "year", label: "Graduation year", all: "Grad year: All", options: FILTER_YEARS.map((y) => [String(y), `Class of ${y}`]) },
+    { key: "year", label: "Graduation year", all: "Grad year: All", options: GRAD_YEARS.map((y) => [String(y), `Class of ${y}`]) },
     { key: "major", label: "Major", all: "Major: All", options: MAJORS.map((m) => [m, m]) },
     { key: "college", label: "College", all: "College: All", options: COLLEGES.map((c) => [c, c]) },
   ] as const;
