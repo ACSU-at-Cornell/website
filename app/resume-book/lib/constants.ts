@@ -32,14 +32,8 @@ export const MAJORS = [
 
 export const COLLEGES = ["Bowers CIS", "Engineering", "Arts & Sciences", "CALS"];
 
-export const SKILL_FILTERS = [
-  "Python",
-  "C++",
-  "React",
-  "PyTorch",
-  "Rust",
-  "TypeScript",
-];
+// Shown as skill filters until enough real skills exist to fill the top 5.
+export const DEFAULT_SKILL_FILTERS = ["Python", "SQL", "React", "Java", "TypeScript"];
 
 export const MIN_SKILLS = 5;
 export const MAX_SKILLS = 10;

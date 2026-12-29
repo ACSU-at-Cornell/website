@@ -1,13 +1,13 @@
 "use client";
 
 import { ChevronLeft, ChevronRight, Search, SlidersHorizontal } from "lucide-react";
-import { useRef, useState, useSyncExternalStore } from "react";
+import { useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { flushSync } from "react-dom";
 import {
   COLLEGES,
+  DEFAULT_SKILL_FILTERS,
   GRAD_YEARS,
   MAJORS,
-  SKILL_FILTERS,
   eyebrow,
   focusRing,
   panel,
@@ -16,6 +16,32 @@ import {
 import type { Candidate } from "../lib/types";
 import { CandidateCard } from "./candidate-card";
 import { Select } from "./select";
+
+const TOP_SKILL_COUNT = 8;
+
+/** The most common skills across all candidates (case-insensitive), most popular first. */
+function topSkills(candidates: Candidate[], limit: number) {
+  const counts = new Map<string, { label: string; count: number }>();
+  for (const candidate of candidates) {
+    // A candidate counts once per skill, even if they typed it twice.
+    for (const skill of new Set(candidate.skills.map((s) => s.trim()).filter(Boolean))) {
+      const key = skill.toLowerCase();
+      const entry = counts.get(key);
+      if (entry) entry.count += 1;
+      else counts.set(key, { label: skill, count: 1 });
+    }
+  }
+  const popular = [...counts.values()]
+    .sort((a, b) => b.count - a.count || a.label.localeCompare(b.label))
+    .slice(0, limit)
+    .map((entry) => entry.label);
+  // Fill any empty spots with the defaults, so the row is never bare.
+  for (const fallback of DEFAULT_SKILL_FILTERS) {
+    if (popular.length >= limit) break;
+    if (!popular.some((skill) => skill.toLowerCase() === fallback.toLowerCase())) popular.push(fallback);
+  }
+  return popular;
+}
 
 const PAGE_SIZE = { desktop: 9, tablet: 8, mobile: 6 };
 type Breakpoint = keyof typeof PAGE_SIZE;
@@ -74,6 +100,8 @@ export function Directory({
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     sectionRef.current?.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
   }
+
+  const popularSkills = useMemo(() => topSkills(candidates, TOP_SKILL_COUNT), [candidates]);
 
   const query = filters.q.toLowerCase().trim();
   const results = candidates.filter(
@@ -185,7 +213,7 @@ export function Directory({
           </div>
 
           <div role="group" aria-label="Filter by skill" className="flex flex-wrap items-center gap-2">
-            {SKILL_FILTERS.map((skill) => {
+            {popularSkills.map((skill) => {
               const on = filters.skills.includes(skill);
               return (
                 <button
