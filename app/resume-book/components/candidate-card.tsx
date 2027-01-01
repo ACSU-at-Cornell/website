@@ -1,6 +1,7 @@
 import { FileText } from "lucide-react";
 import { focusRing, shortYear, skillTag, yearStyle } from "../lib/constants";
 import type { Candidate } from "../lib/types";
+import { CandidateLinks } from "./candidate-links";
 
 export function CandidateCard({
   candidate,
@@ -37,23 +38,31 @@ export function CandidateCard({
               <span aria-hidden="true">{shortYear(candidate.year)}</span>
             </span>
           </div>
-          <p className="mt-0.5 truncate font-mono text-xs text-gray-400">{candidate.email}</p>
+          <p className="mt-0.5 truncate font-mono text-xs text-gray-400">
+            {candidate.email}
+          </p>
         </div>
       </div>
 
       <div className="flex flex-col gap-1.5 text-sm leading-snug text-gray-400">
         <p>
-          <span className="mr-2 font-mono text-xs uppercase text-gray-500">Major</span>
+          <span className="mr-2 font-mono text-xs uppercase text-gray-500">
+            Major
+          </span>
           <span className="text-white">{candidate.major.join(", ")}</span>
         </p>
         {candidate.minor.length > 0 && (
           <p>
-            <span className="mr-2 font-mono text-xs uppercase text-gray-500">Minor</span>
+            <span className="mr-2 font-mono text-xs uppercase text-gray-500">
+              Minor
+            </span>
             {candidate.minor.join(", ")}
           </p>
         )}
         <p>
-          <span className="mr-2 font-mono text-xs uppercase text-gray-500">College</span>
+          <span className="mr-2 font-mono text-xs uppercase text-gray-500">
+            College
+          </span>
           {candidate.college}
         </p>
       </div>
@@ -64,10 +73,14 @@ export function CandidateCard({
             {skill}
           </li>
         ))}
-        {extra > 0 && <li className="px-2 py-0.5 font-mono text-xs text-gray-400">+{extra}</li>}
+        {extra > 0 && (
+          <li className="px-2 py-0.5 font-mono text-xs text-gray-400">
+            +{extra}
+          </li>
+        )}
       </ul>
 
-      <div className="flex items-center justify-between border-t border-gray-800 pt-3">
+      <div className="flex flex-row items-center gap-3 border-t border-gray-800 pt-3">
         <button
           type="button"
           onClick={onResume}
@@ -75,6 +88,10 @@ export function CandidateCard({
         >
           <FileText size={16} aria-hidden="true" /> Resume PDF
         </button>
+
+        <div className="ml-auto">
+          <CandidateLinks candidate={candidate} />
+        </div>
       </div>
     </article>
   );

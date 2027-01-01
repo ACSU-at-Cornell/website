@@ -11,10 +11,13 @@ import { Hero } from "./components/hero";
 
 function SponsorBand() {
   return (
-    <section className="mt-14 flex flex-col items-start justify-between gap-4 border-t border-gray-800 py-8 sm:flex-row sm:items-center">
+    <section className="flex flex-col items-start justify-between gap-4 py-8 sm:flex-row sm:items-center">
       <p className="max-w-2xl text-base leading-6 text-gray-400">
-        <strong className="text-white">Recruiting Cornell computing talent?</strong> Sponsors get
-        access to the verified resume database, tech talks, and recruiting events.
+        <strong className="text-white">
+          Recruiting Cornell computing talent?
+        </strong>{" "}
+        Sponsors get access to the verified resume database, tech talks, and
+        recruiting events.
       </p>
       <a
         href={SPONSOR_FORM_URL}
@@ -30,11 +33,14 @@ function SponsorBand() {
 
 export default function ResumeBookPage() {
   const [candidates, setCandidates] = useState<Candidate[]>([]);
-  const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
-  const router = useRouter();
-  const [viewing, setViewing] = useState<{ type: "profile" | "resume"; candidate: Candidate } | null>(
-    null,
+  const [status, setStatus] = useState<"loading" | "ready" | "error">(
+    "loading",
   );
+  const router = useRouter();
+  const [viewing, setViewing] = useState<{
+    type: "profile" | "resume";
+    candidate: Candidate;
+  } | null>(null);
 
   const load = useCallback(
     () =>

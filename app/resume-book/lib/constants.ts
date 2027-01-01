@@ -29,12 +29,23 @@ export const MAJORS = [
   "Other",
 ];
 
-export const COLLEGES = ["Bowers CIS", "Engineering", "Arts & Sciences", "CALS"];
+export const COLLEGES = [
+  "Bowers CIS",
+  "Engineering",
+  "Arts & Sciences",
+  "CALS",
+];
 
 // Shown as skill filters until enough real skills exist to fill the top 5.
-export const DEFAULT_SKILL_FILTERS = ["Python", "SQL", "React", "Java", "TypeScript"];
+export const DEFAULT_SKILL_FILTERS = [
+  "Python",
+  "SQL",
+  "React",
+  "Java",
+  "TypeScript",
+];
 
-export const MIN_SKILLS = 5;
+export const MIN_SKILLS = 3;
 export const MAX_SKILLS = 10;
 export const MAX_MINORS = 5;
 export const MAX_RESUME_BYTES = 700_000; // backend limit (resume is stored inside a Firestore document)
@@ -62,7 +73,8 @@ export function initials(name: string) {
     .toUpperCase();
 }
 
-export const shortYear = (year: string | number) => "'" + String(year).slice(-2);
+export const shortYear = (year: string | number) =>
+  "'" + String(year).slice(-2);
 
 // Shared class strings so buttons, fields and tags match across the page.
 export const focusRing =
