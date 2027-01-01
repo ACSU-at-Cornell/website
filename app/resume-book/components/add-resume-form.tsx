@@ -1,6 +1,14 @@
 "use client";
 
-import { ArrowUpRight, Check, ShieldAlert, Upload, X } from "lucide-react";
+import {
+  ArrowUpRight,
+  Check,
+  ChevronLeft,
+  ChevronRight,
+  ShieldAlert,
+  Upload,
+  X,
+} from "lucide-react";
 import Link from "next/link";
 import { onAuthStateChanged, type User } from "firebase/auth";
 import { useRouter } from "next/navigation";
@@ -12,7 +20,6 @@ import {
   Card,
   CardContent,
   CardDescription,
-  CardFooter,
   CardHeader,
   CardTitle,
 } from "@/app/components/ui/card";
@@ -491,7 +498,7 @@ export function AddResumeForm() {
             </Button>
           </div>
         ) : (
-          <div className="flex flex-col gap-8">
+          <div className="flex flex-col gap-4">
             <div>
               <h1 className="mb-6 text-3xl font-bold">Add your resume</h1>
               <Stepper step={step} />
@@ -846,40 +853,42 @@ export function AddResumeForm() {
                   </div>
                 )}
               </CardContent>
-
-              <CardFooter className="flex-wrap items-center justify-between gap-3">
-                <p
-                  role="status"
-                  className="text-xs leading-5 text-destructive-foreground sm:max-w-[50%]"
-                >
-                  {problem}
-                </p>
-                <div className="flex gap-2">
-                  {step > 1 ? (
-                    <Button
-                      variant="outline"
-                      onClick={() => setStep((step - 1) as 1 | 2)}
-                      disabled={sending}
-                    >
-                      Back
-                    </Button>
-                  ) : (
-                    <Button variant="outline" onClick={close}>
-                      Cancel
-                    </Button>
-                  )}
-                  {step < 3 ? (
-                    <Button onClick={next} disabled={!user}>
-                      {step === 1 ? "Continue" : "Preview"}
-                    </Button>
-                  ) : (
-                    <Button onClick={handleSubmit} disabled={sending}>
-                      {sending ? "Submitting…" : "Submit resume"}
-                    </Button>
-                  )}
-                </div>
-              </CardFooter>
             </Card>
+
+            <div className="flex flex-col gap-3">
+              <p
+                role="status"
+                className="text-xs leading-5 text-destructive-foreground sm:max-w-[50%]"
+              >
+                {problem}
+              </p>
+              <div className="flex items-center justify-between gap-2">
+                {step > 1 ? (
+                  <Button
+                    variant="outline"
+                    onClick={() => setStep((step - 1) as 1 | 2)}
+                    disabled={sending}
+                  >
+                    <ChevronLeft aria-hidden="true" /> Back
+                  </Button>
+                ) : (
+                  <Button variant="outline" onClick={close}>
+                      Cancel
+                  </Button>
+                )}
+                {step < 3 ? (
+                  <Button onClick={next} disabled={!user}>
+                    {step === 1 ? "Continue" : "Preview"}
+                    <ChevronRight aria-hidden="true" />
+                  </Button>
+                ) : (
+                  <Button onClick={handleSubmit} disabled={sending}>
+                    {sending ? "Submitting…" : "Submit resume"}
+                    <ChevronRight aria-hidden="true" />
+                  </Button>
+                )}
+              </div>
+            </div>
           </div>
         )}
       </div>
